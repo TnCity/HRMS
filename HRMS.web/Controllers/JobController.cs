@@ -201,8 +201,7 @@ namespace HRMS.web.Controllers
 
             _context.SaveChanges();
 
-            TempData["Success"] =
-                $"Candidate {status} successfully.";
+            TempData["Success"] = $"Candidate {status} successfully.";
 
             return RedirectToAction("AppliedJob");
 
