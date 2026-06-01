@@ -41,3 +41,11 @@ steps:
   inputs:
     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
     ArtifactName: 'drop'
+
+- task: AzureWebApp@1
+  displayName: 'Deploy to Azure App Service'
+  inputs:
+    azureSubscription: 'AzureServiceConnection'
+    appType: 'webApp'
+    appName: 'hrmsApp'
+    package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
