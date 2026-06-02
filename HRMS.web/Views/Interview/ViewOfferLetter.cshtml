@@ -1,0 +1,31 @@
+﻿@model HRMS.Entities.Offer
+
+<div class="container mt-4">
+    <div class="card shadow p-4">
+
+        <h2 class="text-center mb-4">Offer Letter</h2>
+
+        <p>
+            Dear <strong>@Model.Application.Candidate.FullName</strong>,
+        </p>
+
+        <p>
+            We are pleased to offer you the position of
+            <strong>@Model.Application.Job.Title</strong>.
+        </p>
+
+        <hr />
+
+        <p><strong>Offer Date:</strong> @Model.OfferDate.ToShortDateString()</p>
+        <p><strong>Joining Date:</strong> @Model.JoiningDate.ToShortDateString()</p>
+        <p><strong>Salary:</strong> ₹@Model.Salary</p>
+        <p><strong>Status:</strong> @Model.OfferStatus</p>
+
+        <hr />
+
+        <p>
+            We look forward to welcoming you to our organization.
+        </p>
+
+    </div>
+</div>

@@ -44,6 +44,7 @@
                             <th>Interview Type</th>
                             <th>Final Status</th>
                             <th class="text-center">Action</th>
+                            <th>View offerLetter</th>
 
                         </tr>
 
@@ -134,6 +135,20 @@
                                     }
 
                                 </td>
+
+                                <td>
+                                    @if (item.Application.Status == "Offered")
+                                    {
+                                        <a asp-controller="Interview"
+                                               asp-action="ViewOfferLetter"
+                                               asp-route-applicationId="@item.Application.ApplicationId"
+                                               class="btn btn-success btn-sm">
+                                            View Offer Letter
+                                        </a>
+                                    }
+                                </td>
+
+                                
 
                             </tr>
                         }

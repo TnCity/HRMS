@@ -1,6 +1,7 @@
 ﻿using System.Configuration;
 using System.Net;
 using System.Net.Mail;
+using HRMS.BLL.Services;
 using HRMS.DAL;
 using HRMS.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -12,11 +13,13 @@ namespace HRMS.web.Controllers
     {
         private readonly HRMSDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly EmailService _emailService;
 
-        public InterviewController(HRMSDbContext context, IConfiguration configuration)
+        public InterviewController(HRMSDbContext context, IConfiguration configuration, EmailService emailService)
         {
             _context = context;
             _configuration = configuration;
+            _emailService = emailService;
         }
 
         // ================= CHECK ADMIN LOGIN =================
@@ -259,23 +262,81 @@ namespace HRMS.web.Controllers
                     .Include(a => a.Job)
                     .FirstOrDefault(a => a.ApplicationId == model.ApplicationId);
 
-                ViewBag.Candidate =
-                    application?.Candidate?.FullName;
-
-                ViewBag.Job =
-                    application?.Job?.Title;
+                ViewBag.Candidate = application?.Candidate?.FullName;
+                ViewBag.Job = application?.Job?.Title;
 
                 return View(model);
             }
 
+            var applicationData = _context.Applications
+                .Include(a => a.Candidate)
+                .Include(a => a.Job)
+                .FirstOrDefault(a => a.ApplicationId == model.ApplicationId);
+
+            if (applicationData == null)
+            {
+                return NotFound();
+            }
+
+            // Save Offer
             _context.Offers.Add(model);
+
+            // Update Application Status
+            applicationData.Status = "Offered";
 
             _context.SaveChanges();
 
+            // Send Offer Letter Email
+            try
+            {
+                string subject = "Offer Letter from ABC Pvt Ltd Company";
+
+                string body = $@"
+
+                        Dear {applicationData.Candidate.FullName},
+
+                        Congratulations!
+
+                        We are pleased to offer you the position of
+                        {applicationData.Job?.Title}.
+
+                        Offer Date : {model.OfferDate:dd MMM yyyy}
+                        Joining Date : {model.JoiningDate:dd MMM yyyy}
+                        Salary : ₹{model.Salary:N0}
+
+                        Regards,
+                        HR Team
+                        ";
+
+                _emailService.SendEmail(
+                    applicationData.Candidate.Email,
+                    subject,
+                    body);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+
             TempData["Success"] =
-                "Offer letter generated successfully.";
+                "Offer letter generated and email sent successfully.";
 
             return RedirectToAction("AppliedJob", "Job");
+        }
+
+
+        public IActionResult ViewOfferLetter(int applicationId)
+        {
+            var offer = _context.Offers
+                .Include(o => o.Application)
+                .ThenInclude(a => a.Candidate)
+                .Include(o => o.Application.Job)
+                .FirstOrDefault(o => o.ApplicationId == applicationId);
+
+            if (offer == null)
+                return NotFound();
+
+            return View(offer);
         }
     }
 }

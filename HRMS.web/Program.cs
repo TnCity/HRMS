@@ -41,6 +41,7 @@ builder.Services.AddScoped<PerformanceService>();
 
 builder.Services.AddScoped<JobService>();
 
+builder.Services.AddScoped<EmailService>();
 // Session
 builder.Services.AddDistributedMemoryCache();
 
