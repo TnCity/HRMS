@@ -1,6 +1,4 @@
 ﻿
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -235,9 +233,76 @@
                         </div>
 
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Holiday/HolidayList">
+                            <i class="bi bi-emoji-grin"></i> Holiday List
+                        </a>
+                    </li>
                 </ul>
             </div>
         }
+
+
+        <!----------------------This is for Employee SideBer Layout: Quick access ..//////////////////////////////////////////////*-->
+
+
+
+
+        @if (Context.Session.GetInt32("EmployeeId") != null && !Context.Request.Path.StartsWithSegments("/Employee/Login"))
+        {
+            @* <div class="sidebar style="background-color:#1e293b text-white p-3"> *@
+            <div class="sidebar text-white p-3" style="background-color:#1e293b;">
+
+                <h5 class="text-center mb-4">Employee Panel</h5>
+
+                <ul class="nav flex-column">
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Employee/Dashboard">
+                            <i class="bi bi-speedometer2"></i> Employee DashBoard
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Leave/Apply">
+                            <i class="bi bi-calendar"></i> Apply Leave
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Leave/MyLeaves">
+                            <i class="bi bi-calendar"></i> View Leave Status
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Payroll/MyPayslips">
+                            <i class="bi bi-credit-card"></i> My Payslips
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Employee/MyAttendance">
+                            <i class="bi bi-people"></i> My Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Employee/ChangePassword">
+                            <i class="bi bi-lock"></i> Change Password
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="/Holiday/HolidayList">
+                            <i class="bi bi-emoji-grin"></i> Holiday List
+                        </a>
+                    </li>
+                   
+                </ul>
+            </div>
+        }
+
+
 
         <!-- PAGE CONTENT -->
         <div class="flex-grow-1 p-4">

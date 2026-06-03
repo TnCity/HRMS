@@ -1,15 +1,11 @@
-﻿
-
-
-
-
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using HRMS.DAL;
 using HRMS.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 namespace HRMS.web.Controllers
@@ -25,6 +21,10 @@ namespace HRMS.web.Controllers
             _context = context;
             _config = config;
             _passwordHasher = new PasswordHasher<Admin>();
+        }
+        private bool IsAdminLoggedIn()
+        {
+            return HttpContext.Session.GetString("Admin") != null;
         }
 
         // ================= REGISTER =================
@@ -251,5 +251,29 @@ namespace HRMS.web.Controllers
             return new JwtSecurityTokenHandler()
                 .WriteToken(token);
         }
+
+
+        // -----------------------------------------For Holiday -----------------------------------------
+        public IActionResult AddHoliday()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult AddHoliday(Holiday holiday)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Holidays.Add(holiday);
+                _context.SaveChanges();
+
+                return RedirectToAction("HolidayList", "Holiday");
+            }
+
+            return View(holiday);
+        }
+
+        //----------------------------------------- Edit Holiday-----------------------------------------
+        
     }
 }

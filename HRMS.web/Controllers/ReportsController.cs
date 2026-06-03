@@ -305,10 +305,16 @@ namespace HRMS.web.Controllers
             _service = service;
             _attendanceService = attendanceService;
         }
-
+        private bool IsAdminLoggedIn()
+        {
+            return HttpContext.Session.GetString("Admin") != null;
+        }
         // ===================== DASHBOARD =====================
         public IActionResult ManageReports()
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             return View();
         }
 

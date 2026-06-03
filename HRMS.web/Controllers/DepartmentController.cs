@@ -12,10 +12,17 @@ namespace HRMS.web.Controllers
         {
             _context = context;
         }
+        private bool IsAdminLoggedIn()
+        {
+            return HttpContext.Session.GetString("Admin") != null;
+        }
 
         // 🔹 INDEX (List)
-        public IActionResult Index()
-        {
+        public IActionResult Index(){
+
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             var departments = _context.Departments.ToList();
             return View(departments);
         }
@@ -23,6 +30,9 @@ namespace HRMS.web.Controllers
         // 🔹 CREATE (GET)
         public IActionResult Create()
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             return View();
         }
 
@@ -30,6 +40,9 @@ namespace HRMS.web.Controllers
         [HttpPost]
         public IActionResult Create(Department dept)
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             if (!ModelState.IsValid)
                 return View(dept);
 
@@ -43,6 +56,10 @@ namespace HRMS.web.Controllers
         // 🔹 EDIT (GET)
         public IActionResult Edit(int id)
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
+
             var dept = _context.Departments.Find(id);
             if (dept == null) return NotFound();
 
@@ -53,6 +70,9 @@ namespace HRMS.web.Controllers
         [HttpPost]
         public IActionResult Edit(Department dept)
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             if (!ModelState.IsValid)
                 return View(dept);
 
@@ -66,6 +86,9 @@ namespace HRMS.web.Controllers
         // 🔹 DELETE (GET)
         public IActionResult Delete(int id)
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             var dept = _context.Departments.Find(id);
             if (dept == null) return NotFound();
 
@@ -76,6 +99,9 @@ namespace HRMS.web.Controllers
         [HttpPost, ActionName("Delete")]
         public IActionResult DeleteConfirmed(int id)
         {
+            if (!IsAdminLoggedIn())
+                return RedirectToAction("Login", "Admin");
+
             var dept = _context.Departments.Find(id);
             if (dept != null)
             {

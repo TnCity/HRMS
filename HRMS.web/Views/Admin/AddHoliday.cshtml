@@ -1,0 +1,58 @@
+﻿@model HRMS.Entities.Holiday
+
+@{
+    ViewData["Title"] = "Add Holiday";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white">
+            <h4>Add Holiday</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="AddHoliday" method="post">
+
+                <div class="mb-3">
+                    <label asp-for="HolidayName" class="form-label"></label>
+                    <input asp-for="HolidayName" class="form-control" />
+                    <span asp-validation-for="HolidayName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HolidayDate" class="form-label"></label>
+                    <input asp-for="HolidayDate" type="date" class="form-control" />
+                    <span asp-validation-for="HolidayDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Save Holiday
+                </button>
+
+                <a asp-controller="Holiday"
+                       asp-action="HolidayList"
+                       class="btn btn-secondary">
+                    View Holidays
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

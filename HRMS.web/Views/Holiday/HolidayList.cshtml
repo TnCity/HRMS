@@ -1,0 +1,103 @@
+﻿@model IEnumerable<HRMS.Entities.Holiday>
+
+@{
+    ViewData["Title"] = "Holiday Calendar";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<style>
+    .fc-toolbar-title {
+    font-size: 1.8rem !important;
+    font-weight: bold;
+    }
+
+    .fc-event {
+    cursor: pointer;
+    font-weight: 500;
+    }
+
+    #calendar {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,.1);
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h2>
+            <i class="bi bi-calendar-event "></i>
+            Holiday Calendar
+        </h2>
+
+        @if (Context.Session.GetString("Admin") != null)
+        {
+            <a asp-controller="Admin"
+                   asp-action="AddHoliday"
+                   class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i>
+                Add Holiday
+            </a>
+        }
+
+    </div>
+
+    <div id="calendar"></div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+    var calendarEl = document.getElementById('calendar');
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+
+    initialView: 'dayGridMonth',
+
+    height: 750,
+
+    headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'dayGridMonth,listMonth'
+    },
+
+    events: [
+
+    @foreach (var holiday in Model)
+    {
+        <text>
+            {
+            id: '@holiday.HolidayId',
+            title: '@holiday.HolidayName',
+            start: '@holiday.HolidayDate.ToString("yyyy-MM-dd")',
+            color: '#dc3545',
+            description: '@holiday.Description'
+            },
+        </text>
+    }
+
+    ],
+
+    eventClick: function(info) {
+
+    alert(
+    "Holiday : " + info.event.title +
+    "\nDate : " + info.event.start.toLocaleDateString() +
+    "\nDescription : " + (info.event.extendedProps.description || "N/A")
+    );
+
+    }
+
+    });
+
+    calendar.render();
+
+    });
+</script>

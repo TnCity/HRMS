@@ -1,0 +1,79 @@
+﻿@model HRMS.Entities.Holiday
+
+@{
+    ViewData["Title"] = "Edit Holiday";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-lg border-0">
+
+        <div class="card-header bg-warning text-dark">
+            <h4>
+                <i class="bi bi-pencil-square"></i>
+                Edit Holiday
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="EditHoliday" method="post">
+
+                <input type="hidden" asp-for="HolidayId" />
+
+                <div class="mb-3">
+                    <label asp-for="HolidayName" class="form-label fw-bold">
+                        Holiday Name
+                    </label>
+                    <input asp-for="HolidayName" class="form-control" />
+                    <span asp-validation-for="HolidayName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HolidayDate" class="form-label fw-bold">
+                        Holiday Date
+                    </label>
+                    <input asp-for="HolidayDate"
+                           type="date"
+                           class="form-control" />
+                    <span asp-validation-for="HolidayDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-bold">
+                        Description
+                    </label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"></textarea>
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i>
+                    Update Holiday
+                </button>
+
+                <a asp-controller="Holiday"
+                       asp-action="HolidayList"
+                       class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
