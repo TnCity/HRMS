@@ -3,6 +3,7 @@ using HRMS.DAL;
 using HRMS.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
 
 namespace HRMS.web.Controllers
 {
@@ -37,22 +38,27 @@ namespace HRMS.web.Controllers
         }
         //------------------------------------ Details View ----------------------------
 
-        public IActionResult Details(int id)
+        public async Task<IActionResult> Details(int id)
         {
             try
             {
                 var jobDetails = _context.Jobs
-                    .FirstOrDefault( j => j.JobId == id );
+                    .FirstOrDefault(j => j.JobId == id);
 
-                if(jobDetails == null)
-                {
+                if (jobDetails == null)
                     return NotFound();
+
+                var LastDate = jobDetails.LastDate;
+
+                if (LastDate < DateTime.Now)
+                {
+                    jobDetails.Status = "Expired";
+                    await _context.SaveChangesAsync();
                 }
 
                 return View(jobDetails);
-
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine(ex);
             }

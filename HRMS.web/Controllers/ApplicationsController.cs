@@ -20,17 +20,23 @@ namespace HRMS.web.Controllers
         [HttpGet]
         public IActionResult Apply(int id)
         {
-            var job = _context.Jobs.FirstOrDefault(j => j.JobId == id);
-            if (job == null) 
-            return NotFound();
+            var job = _context.Jobs
+                .FirstOrDefault(j => j.JobId == id);
+
+            if (job == null)
+                return NotFound();
 
             if (job.LastDate < DateTime.Now)
             {
-                TempData["Error"] = "The application period for this job has expired.";
-                return View("Expired", job);
+                ViewBag.Error = "The application period for this job has expired.";
+
+                ViewData["Job"] = job;
+
+                return View(new ApplicationVM());
             }
 
             ViewData["Job"] = job;
+
             return View(new ApplicationVM());
         }
 
