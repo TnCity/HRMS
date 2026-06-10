@@ -35,7 +35,6 @@ namespace HRMS.web.Controllers
             var holidays = _context.Holidays
                                    .OrderBy(h => h.HolidayDate)
                                    .ToList();
-
             return View(holidays);
         }
 

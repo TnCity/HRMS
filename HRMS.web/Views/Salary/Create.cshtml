@@ -57,6 +57,10 @@
                     <input asp-for="Salary.Tax" class="form-control" />
                 </div>
 
+                Total salary
+
+                
+
             </div>
 
             <!-- Submit Button -->
@@ -74,15 +78,28 @@
 <!-- JS for Auto-Fill -->
 <script>
     function loadSalary(empId) {
+
         if (!empId) {
             document.getElementById("basicSalary").value = '';
+
+            document.querySelector('[name="Salary.HRA"]').value = '';
+            document.querySelector('[name="Salary.DA"]').value = '';
+            document.querySelector('[name="Salary.PF"]').value = '';
+            document.querySelector('[name="Salary.Tax"]').value = '';
+
             return;
         }
 
         fetch('@Url.Action("GetEmployeeSalary", "Salary")?id=' + empId)
             .then(res => res.json())
             .then(data => {
-                document.getElementById("basicSalary").value = data.salary;
+
+                document.getElementById("basicSalary").value = data.basicSalary;
+
+                document.querySelector('[name="Salary.HRA"]').value = data.hra;
+                document.querySelector('[name="Salary.DA"]').value = data.da;
+                document.querySelector('[name="Salary.PF"]').value = data.pf;
+                document.querySelector('[name="Salary.Tax"]').value = data.tax;
             })
             .catch(err => console.error("Error:", err));
     }

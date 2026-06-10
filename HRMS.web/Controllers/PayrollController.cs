@@ -209,7 +209,7 @@ public class PayrollController : Controller
         if (payroll == null)
             return NotFound();
 
-        // 👉 Get salary structure
+        //  Get salary structure
         var salary = await _context.SalaryStructures
             .FirstOrDefaultAsync(s => s.EmployeeId == payroll.EmployeeId);
 

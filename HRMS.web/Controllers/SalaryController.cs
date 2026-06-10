@@ -1,5 +1,6 @@
 ﻿
 
+
 using HRMS.DAL;
 using HRMS.Entities;
 using Microsoft.AspNetCore.Mvc;
@@ -14,12 +15,13 @@ public class SalaryController : Controller
     {
         _context = context;
     }
+
     private bool IsAdminLoggedIn()
     {
         return HttpContext.Session.GetString("Admin") != null;
     }
 
-    // 🔹 LIST
+    // LIST
     public async Task<IActionResult> Index()
     {
         if (!IsAdminLoggedIn())
@@ -31,8 +33,8 @@ public class SalaryController : Controller
 
         return View(data);
     }
-    
-    // 🔹 GET
+
+    // CREATE - GET
     [HttpGet]
     public IActionResult Create()
     {
@@ -41,19 +43,19 @@ public class SalaryController : Controller
 
         var vm = new SalaryVM
         {
-            Salary = new SalaryStructure(),
             Employees = _context.Employees
                 .Select(e => new SelectListItem
                 {
                     Value = e.EmployeeId.ToString(),
                     Text = e.Name
-                }).ToList()
+                })
+                .ToList()
         };
 
         return View(vm);
     }
 
-    // 🔹 POST
+    // CREATE - POST
     [HttpPost]
     public async Task<IActionResult> Create(SalaryVM vm)
     {
@@ -71,7 +73,8 @@ public class SalaryController : Controller
         {
             _context.SalaryStructures.Add(vm.Salary);
             await _context.SaveChangesAsync();
-            return RedirectToAction("Create");
+
+            return RedirectToAction(nameof(Create));
         }
 
         vm.Employees = _context.Employees
@@ -79,25 +82,30 @@ public class SalaryController : Controller
             {
                 Value = e.EmployeeId.ToString(),
                 Text = e.Name
-            }).ToList();
+            })
+            .ToList();
 
         return View(vm);
     }
 
-    //  AUTO-FILL API (IMPORTANT)
+    // AUTO-FILL SALARY DETAILS
     [HttpGet]
-    public IActionResult GetEmployeeSalary(int id)
+    public async Task<IActionResult> GetEmployeeSalary(int id)
     {
         if (!IsAdminLoggedIn())
             return RedirectToAction("Login", "Admin");
 
-        var emp = _context.Employees
+        var emp = await _context.Employees
             .Where(e => e.EmployeeId == id)
             .Select(e => new
             {
-                salary = e.Salary
+                basicSalary = e.Salary * 0.60m,   // 60%
+                hra = e.Salary * 0.20m,           // 20%
+                da = e.Salary * 0.10m,            // 10%
+                pf = e.Salary * 0.05m,            // 5%
+                tax = e.Salary * 0.05m,           // 5%
             })
-            .FirstOrDefault();
+            .FirstOrDefaultAsync();
 
         if (emp == null)
             return NotFound();
