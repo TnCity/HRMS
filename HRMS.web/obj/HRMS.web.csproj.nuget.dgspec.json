@@ -306,6 +306,10 @@
         "net9.0": {
           "targetAlias": "net9.0",
           "dependencies": {
+            "Azure.AI.OpenAI": {
+              "target": "Package",
+              "version": "[2.1.0, )"
+            },
             "EPPlus": {
               "target": "Package",
               "version": "[8.5.3, )"

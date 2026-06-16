@@ -1,4 +1,4 @@
-﻿@model SalaryVM
+﻿@* @model SalaryVM
 
 <div class="container mt-4">
     <div class="card shadow-lg rounded-4 p-4">
@@ -14,12 +14,14 @@
             <div class="mb-3">
                 <label class="form-label fw-semibold">Select Employee</label>
 
-                <select asp-for="Salary.EmployeeId"
+                
+
+                 <select asp-for="Salary.EmployeeId"
                         asp-items="Model.Employees"
                         class="form-select"
                         onchange="loadSalary(this.value)">
                     <option value="">-- Select Employee --</option>
-                </select>
+                </select> 
 
                 <span asp-validation-for="Salary.EmployeeId" class="text-danger"></span>
             </div>
@@ -57,9 +59,14 @@
                     <input asp-for="Salary.Tax" class="form-control" />
                 </div>
 
-                Total salary
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold">Total Salary</label>
+                    <input id="totalSalary" class="form-control" readonly />
+                </div>
 
-                
+
+
+             
 
             </div>
 
@@ -81,28 +88,51 @@
 
         if (!empId) {
             document.getElementById("basicSalary").value = '';
+            document.getElementById('employeeIdDisplay').value = '';
 
             document.querySelector('[name="Salary.HRA"]').value = '';
             document.querySelector('[name="Salary.DA"]').value = '';
+            document.querySelector('[name="Salary.OtherAllowances"]').value = '';
             document.querySelector('[name="Salary.PF"]').value = '';
             document.querySelector('[name="Salary.Tax"]').value = '';
+            document.getElementById('totalSalary').value = '';
 
             return;
         }
 
+        // set the employee id display immediately
+        document.getElementById('employeeIdDisplay').value = empId;
+
         fetch('@Url.Action("GetEmployeeSalary", "Salary")?id=' + empId)
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to load salary');
+                return res.json();
+            })
             .then(data => {
+                // tolerate either camelCase or PascalCase properties from controller
+                const basic = data.basicSalary ?? data.BasicSalary;
+                const hra = data.hra ?? data.Hra;
+                const da = data.da ?? data.Da;
+                const pf = data.pf ?? data.Pf;
+                const tax = data.tax ?? data.Tax;
+                const other = data.otherAllowances ?? data.OtherAllowances ?? '';
+                const total = data.totalSalary ?? data.TotalSalary;
 
-                document.getElementById("basicSalary").value = data.basicSalary;
+                document.getElementById("basicSalary").value = basic ?? '';
 
-                document.querySelector('[name="Salary.HRA"]').value = data.hra;
-                document.querySelector('[name="Salary.DA"]').value = data.da;
-                document.querySelector('[name="Salary.PF"]').value = data.pf;
-                document.querySelector('[name="Salary.Tax"]').value = data.tax;
+                document.querySelector('[name="Salary.HRA"]').value = hra ?? '';
+                document.querySelector('[name="Salary.DA"]').value = da ?? '';
+                document.querySelector('[name="Salary.OtherAllowances"]').value = other;
+                document.querySelector('[name="Salary.PF"]').value = pf ?? '';
+                document.querySelector('[name="Salary.Tax"]').value = tax ?? '';
+
+                // display as currency
+                document.getElementById('totalSalary').value = total == null ? '' :
+                  new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                    .format(total);
             })
             .catch(err => console.error("Error:", err));
-    }
+            }
 </script>
 
 <!-- Styling -->
@@ -121,6 +151,180 @@
     }
 
     .form-control, .form-select {
+        border-radius: 10px;
+    }
+
+    .btn-success {
+        border-radius: 10px;
+    }
+</style> *@
+
+
+@model SalaryVM
+
+<div class="container mt-4">
+    <div class="card shadow-lg rounded-4 p-4">
+
+        <h3 class="mb-4 text-primary">💰 Add Salary Structure</h3>
+
+        <form asp-action="Create" method="post">
+
+            <!-- Validation Summary -->
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <!-- Employee Dropdown -->
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Select Employee</label>
+
+                <select asp-for="Salary.EmployeeId"
+                        asp-items="Model.Employees"
+                        class="form-select"
+                        onchange="loadSalary(this.value)">
+                    <option value="">-- Select Employee --</option>
+                </select>
+
+                <span asp-validation-for="Salary.EmployeeId" class="text-danger"></span>
+            </div>
+
+            <!-- Salary Fields -->
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Salary.BasicSalary" class="form-label">Basic Salary</label>
+                    <input asp-for="Salary.BasicSalary"
+                           id="basicSalary"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Salary.HRA" class="form-label">HRA</label>
+                    <input asp-for="Salary.HRA"
+                           id="Salary_HRA"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Salary.DA" class="form-label">DA</label>
+                    <input asp-for="Salary.DA"
+                           id="Salary_DA"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Salary.OtherAllowances" class="form-label">Other Allowances</label>
+                    <input asp-for="Salary.OtherAllowances"
+                           id="Salary_OtherAllowances"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Salary.PF" class="form-label">PF</label>
+                    <input asp-for="Salary.PF"
+                           id="Salary_PF"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Salary.Tax" class="form-label">Tax</label>
+                    <input asp-for="Salary.Tax"
+                           id="Salary_Tax"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold">Total Salary</label>
+                    <input id="totalSalary"
+                           class="form-control"
+                           readonly />
+                </div>
+
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-end mt-3">
+                <button type="submit" class="btn btn-success px-4">
+                    💾 Save Salary
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        function loadSalary(empId) {
+
+            if (!empId) {
+
+                document.getElementById("basicSalary").value = '';
+                document.getElementById("Salary_HRA").value = '';
+                document.getElementById("Salary_DA").value = '';
+                document.getElementById("Salary_OtherAllowances").value = '';
+                document.getElementById("Salary_PF").value = '';
+                document.getElementById("Salary_Tax").value = '';
+                document.getElementById("totalSalary").value = '';
+
+                return;
+            }
+
+            fetch('/Salary/GetEmployeeSalary?id=' + empId)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load salary data');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+
+                    console.log(data);
+
+                    document.getElementById("basicSalary").value =
+                        data.basicSalary ?? '';
+
+                    document.getElementById("Salary_HRA").value =
+                        data.hra ?? '';
+
+                    document.getElementById("Salary_DA").value =
+                        data.da ?? '';
+
+                    document.getElementById("Salary_OtherAllowances").value =
+                        data.otherAllowances ?? '';
+
+                    document.getElementById("Salary_PF").value =
+                        data.pf ?? '';
+
+                    document.getElementById("Salary_Tax").value =
+                        data.tax ?? '';
+
+                    document.getElementById("totalSalary").value =
+                        data.totalSalary ?? '';
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                });
+        }
+    </script>
+}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    .card {
+        background: linear-gradient(135deg, #ffffff, #eef2f7);
+        border: none;
+    }
+
+    label {
+        font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
         border-radius: 10px;
     }
 

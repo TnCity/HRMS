@@ -43,17 +43,47 @@ public class SalaryController : Controller
 
         var vm = new SalaryVM
         {
-            Employees = _context.Employees
-                .Select(e => new SelectListItem
-                {
-                    Value = e.EmployeeId.ToString(),
-                    Text = e.Name
-                })
-                .ToList()
+             Employees = _context.Employees
+            .Select(e => new SelectListItem
+            {
+                Value = e.EmployeeId.ToString(),
+                Text = $" {e.Name} - ({e.EmployeeId})"
+            })
+            .ToList()
         };
 
         return View(vm);
     }
+
+    // AUTO-FILL SALARY DETAILS
+
+   
+    [HttpGet]
+    public async Task<IActionResult> GetEmployeeSalary(int id)
+    {
+        var emp = await _context.Employees
+            .Where(e => e.EmployeeId == id)
+            .Select(e => new
+            {
+                basicSalary = e.Salary * 0.60m,
+                hra = e.Salary * 0.20m,
+                da = e.Salary * 0.10m,
+                pf = e.Salary * 0.05m,
+                tax = e.Salary * 0.05m,
+                otherAllowances = 0m,
+                totalSalary = e.Salary
+            })
+            .FirstOrDefaultAsync();
+
+        if (emp == null)
+            return NotFound();
+
+        return Json(emp);
+    }
+
+
+
+
 
     // CREATE - POST
     [HttpPost]
@@ -81,35 +111,12 @@ public class SalaryController : Controller
             .Select(e => new SelectListItem
             {
                 Value = e.EmployeeId.ToString(),
-                Text = e.Name
+                Text = $"{e.EmployeeId} - {e.Name}"
             })
             .ToList();
 
         return View(vm);
     }
 
-    // AUTO-FILL SALARY DETAILS
-    [HttpGet]
-    public async Task<IActionResult> GetEmployeeSalary(int id)
-    {
-        if (!IsAdminLoggedIn())
-            return RedirectToAction("Login", "Admin");
-
-        var emp = await _context.Employees
-            .Where(e => e.EmployeeId == id)
-            .Select(e => new
-            {
-                basicSalary = e.Salary * 0.60m,   // 60%
-                hra = e.Salary * 0.20m,           // 20%
-                da = e.Salary * 0.10m,            // 10%
-                pf = e.Salary * 0.05m,            // 5%
-                tax = e.Salary * 0.05m,           // 5%
-            })
-            .FirstOrDefaultAsync();
-
-        if (emp == null)
-            return NotFound();
-
-        return Json(emp);
-    }
+    
 }
