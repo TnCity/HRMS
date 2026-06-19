@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "HRMS AI Assistant";
+}
+
+<h2>HRMS AI Assistant</h2>
+
+<form asp-action="Ask" method="post">
+    <textarea name="question"
+              class="form-control"
+              rows="5"></textarea>
+
+    <br />
+
+    <button class="btn btn-primary">
+        Ask AI
+    </button>
+</form>
+
+@if (ViewBag.Answer != null)
+{
+    <hr />
+
+    <h4>Question</h4>
+    <p>@ViewBag.Question</p>
+
+    <h4>Answer</h4>
+    <div>
+        @Html.Raw(ViewBag.Answer)
+    </div>
+}

@@ -15,8 +15,16 @@ namespace HRMS.web.Controllers
         {
             _context = context;
         }
+        private bool IsAdminLogin()
+        {
+            return HttpContext.Session.GetString("Admin") != null;
+        }
         public IActionResult AddTask()
         {
+            if (!IsAdminLogin())
+            {
+                return RedirectToAction("Login", "Admin");
+            }
             var vm = new AddTaskVM
             {
                 Employees = _context.Employees
@@ -33,6 +41,10 @@ namespace HRMS.web.Controllers
         [HttpPost]
         public IActionResult AddTask(AddTaskVM vm)
         {
+            if (!IsAdminLogin())
+            {
+                return RedirectToAction("Login", "Admin");
+            }
             var task = new TaskItem
             {
                 EmployeeId = vm.EmployeeId,

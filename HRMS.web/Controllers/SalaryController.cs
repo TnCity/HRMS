@@ -82,9 +82,6 @@ public class SalaryController : Controller
     }
 
 
-
-
-
     // CREATE - POST
     [HttpPost]
     public async Task<IActionResult> Create(SalaryVM vm)

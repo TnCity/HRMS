@@ -3534,7 +3534,8 @@
           "HRMS.DAL": "1.0.0",
           "HRMS.Entities": "1.0.0",
           "Microsoft.Extensions.Identity.Core": "10.0.7",
-          "Microsoft.Extensions.Localization": "10.0.8"
+          "Microsoft.Extensions.Localization": "10.0.8",
+          "Newtonsoft.Json": "13.0.3"
         },
         "compile": {
           "bin/placeholder/HRMS.BLL.dll": {}
