@@ -16,6 +16,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.8" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="9.0.12" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
     <PackageReference Include="Rotativa.AspNetCore" Version="1.4.0" />
   </ItemGroup>
 
@@ -23,6 +24,10 @@
     <ProjectReference Include="..\HRMS.BLL\HRMS.BLL.csproj" />
     <ProjectReference Include="..\HRMS.DAL\HRMS.DAL.csproj" />
     <ProjectReference Include="..\HRMS.Entities\HRMS.Entities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\QRImages\" />
   </ItemGroup>
 
 </Project>

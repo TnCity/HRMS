@@ -42,6 +42,9 @@ builder.Services.AddScoped<PerformanceService>();
 builder.Services.AddScoped<JobService>();
 
 builder.Services.AddScoped<EmailService>();
+
+builder.Services.AddScoped<QRCodeService>();
+
 // Session
 builder.Services.AddDistributedMemoryCache();
 
