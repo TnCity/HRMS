@@ -1,0 +1,45 @@
+﻿@{
+    ViewData["Title"] = "Dashboard KPI";
+}
+
+<h2 class="text-center mb-4">Dashboard KPI</h2>
+
+<div class="row text-center">
+
+    <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
+        <div class="card shadow border-0" style="background-color:#e6ffff;">
+            <div class="card-body">
+                <h6>Total Employees</h6>
+                <h2>@ViewBag.TotalEmployees</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
+        <div class="card shadow border-0" style="background-color:#e6ffff;">
+            <div class="card-body">
+                <h6>Present Today</h6>
+                <h2>@ViewBag.PresentToday</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
+        <div class="card shadow border-0" style="background-color:#e6ffff;">
+            <div class="card-body">
+                <h6>Absent Today</h6>
+                <h2>@ViewBag.AbsentToday</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
+        <div class="card shadow border-0" style="background-color:#e6ffff;">
+            <div class="card-body">
+                <h6>Pending Leaves</h6>
+                <h2>@ViewBag.PendingLeaves</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
