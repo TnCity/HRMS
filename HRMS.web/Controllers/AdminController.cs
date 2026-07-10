@@ -166,6 +166,7 @@ namespace HRMS.web.Controllers
             return View(model);
         }
 
+
         // ================= DASHBOARD =================
 
         public IActionResult Dashboard()
@@ -173,12 +174,25 @@ namespace HRMS.web.Controllers
             if (HttpContext.Session.GetString("Admin") == null)
                 return RedirectToAction("Login");
 
-            ViewBag.AdminEmail =
-                HttpContext.Session.GetString("Admin");
+            ViewBag.AdminEmail = HttpContext.Session.GetString("Admin");
+
+            // ================= KPI Dashboard =================
+
+            ViewBag.TotalEmployees = _context.Employees.Count();
+
+            ViewBag.PresentToday = _context.Attendances
+                .Count(a => a.Date.Date == DateTime.Today &&
+                            a.Status == "Present");
+
+            ViewBag.AbsentToday = _context.Attendances
+                .Count(a => a.Date.Date == DateTime.Today &&
+                            a.Status == "Absent");
+
+            ViewBag.PendingLeaves = _context.LeaveRequests
+                .Count(l => l.Status == "Pending");
 
             return View();
         }
-
         // ================= LOGOUT =================
 
         public IActionResult Logout()
@@ -221,7 +235,7 @@ namespace HRMS.web.Controllers
             });
         }
 
-        // ================= TOKEN GENERATION =================
+        // ================= TOKEN GENERATION ===================
 
         private string GenerateToken(Admin admin)
         {
@@ -253,7 +267,7 @@ namespace HRMS.web.Controllers
         }
 
 
-        // -----------------------------------------For Holiday -----------------------------------------
+        // -----------------------------------------* For Holiday *-----------------------------------------
         public IActionResult AddHoliday()
         {
             return View();
