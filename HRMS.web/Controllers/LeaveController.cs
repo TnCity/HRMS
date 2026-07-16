@@ -1,118 +1,4 @@
-﻿//using HRMS.DAL;
-//using HRMS.Entities;
-//using Microsoft.AspNetCore.Mvc;
-//using Microsoft.EntityFrameworkCore;
-
-//namespace HRMS.web.Controllers
-//{
-//    public class LeaveController : Controller
-//    {
-//        private readonly HRMSDbContext _context;
-
-//        public LeaveController(HRMSDbContext context)
-//        {
-//            _context = context;
-//        }
-//        private bool IsAdminLoggedIn()
-//        {
-//            return HttpContext.Session.GetString("Admin") != null;
-//        }
-//        public IActionResult Apply()
-//        {
-
-//            return View();
-//        }
-
-//        [HttpPost]
-//        public IActionResult Apply(LeaveRequest leave)
-//        {
-//            var employeeId = HttpContext.Session.GetInt32("EmployeeId");
-
-//            if (employeeId == null)
-//            {
-//                return RedirectToAction("Login", "Employee");
-//            }
-
-//            if (leave.FromDate > leave.ToDate)
-//            {
-//                ModelState.AddModelError("", "From Date cannot be later than To Date.");
-//            }
-
-//            if (!ModelState.IsValid)
-//            {
-//                return View(leave);
-//            }
-
-//            leave.EmployeeId = employeeId.Value; 
-//            leave.Status = "Pending";
-//            leave.AppliedOn = DateTime.Now;
-
-//            _context.LeaveRequests.Add(leave);
-//            _context.SaveChanges();
-
-//            TempData["success"] = "Leave applied successfully!";
-
-//            return RedirectToAction("MyLeaves");
-//        }
-
-//        //------------------------------------- Employee view ----------------------------------
-//        public IActionResult MyLeaves()
-//        {
-//            var empId = HttpContext.Session.GetInt32("EmployeeId");
-
-//            if (empId == null)
-//                return RedirectToAction("Login", "Employee");
-
-//            var leaves = _context.LeaveRequests
-//                .Where(l => l.EmployeeId == empId)
-//                .ToList();
-
-//            return View(leaves);
-//        }
-
-//        //-------------------------------------- ✅ ADMIN VIEW -----------------------------------
-//        public IActionResult Manage()        
-//        {
-//            if (!IsAdminLoggedIn())
-//                return RedirectToAction("Login", "Admin");
-
-//            var leaves = _context.LeaveRequests
-//                .Include(l => l.Employee)
-//                .ToList();
-
-//            return View(leaves);
-//        }
-
-//        // ✅ APPROVE
-//        public IActionResult Approve(int id)
-//        {
-//            var leave = _context.LeaveRequests.Find(id);
-
-//            if (leave != null)
-//            {
-//                leave.Status = "Approved";
-//                _context.SaveChanges();
-//            }
-
-//            return RedirectToAction("Manage");
-//        }
-
-//        // ✅ REJECT
-//        public IActionResult Reject(int id)
-//        {
-//            var leave = _context.LeaveRequests.Find(id);
-
-//            if (leave != null)
-//            {
-//                leave.Status = "Rejected";
-//                _context.SaveChanges();
-//            }
-
-//            return RedirectToAction("Manage");
-//        }
-//    }
-//}
-
+﻿
 
 using HRMS.DAL;
 using HRMS.Entities;
@@ -223,18 +109,62 @@ namespace HRMS.Web.Controllers
         // Admin Manage Leaves
         //=========================
 
-        public async Task<IActionResult> Manage()
+        public async Task<IActionResult> Manage(string status = "All")
         {
             if (!IsAdminLoggedIn())
                 return RedirectToAction("Login", "Admin");
 
-            var leaves = await _context.LeaveRequests
+            var query = _context.LeaveRequests
                 .Include(l => l.Employee)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(status) && status != "All")
+            {
+                query = query.Where(l => l.Status == status);
+            }
+
+            ViewBag.SelectedStatus = status;
+
+            var leaves = await query
                 .OrderByDescending(l => l.AppliedOn)
                 .ToListAsync();
 
             return View(leaves);
         }
+
+        // test -------------------------------------------------------------------------------
+
+        //public async Task<IActionResult> FilterLeave()
+        //{
+        //    if (!IsAdminLoggedIn())
+        //        return RedirectToAction("Login", "Admin");
+
+        //    var ApprovedLeaves = await _context.LeaveRequests
+        //        .Where(l => l.Status == "Approved")
+        //        .Include(l => l.Employee)
+        //        .OrderByDescending(l => l.AppliedOn)
+        //        .ToListAsync();
+
+        //    var RejectedLeaves = await _context.LeaveRequests
+        //        .Where(l => l.Status == "Rejected")
+        //        .Include(l => l.Employee)
+        //        .OrderByDescending(l => l.AppliedOn)
+        //        .ToListAsync();
+
+        //    var PendingLeaves = await _context.LeaveRequests
+        //        .Where(l => l.Status == "Pending")
+        //        .Include(l => l.Employee)
+        //        .OrderByDescending(l => l.AppliedOn)
+        //        .ToListAsync();
+
+        //    return View();
+        //}
+
+
+
+
+        // test--------------------------------------------------------------------------------------------------
+
 
         //=========================
         // Approve Leave
