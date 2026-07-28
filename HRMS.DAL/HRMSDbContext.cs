@@ -1,6 +1,4 @@
-﻿
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -38,6 +36,8 @@ namespace HRMS.DAL
         public DbSet<Interview> Interviews { get; set; }
         public DbSet<InterviewResult> InterviewResults { get; set; }
         public DbSet<Holiday> Holidays { get; set; }
+        public DbSet<MeetingRoom> Meetings { get; set; }
+
 
 
 

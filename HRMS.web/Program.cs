@@ -1,13 +1,14 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Localization;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Rotativa.AspNetCore;
 using System.Globalization;
 using System.Text;
 using HRMS.BLL.Services;
 using HRMS.DAL;
 using HRMS.DAL.Repositories;
+using HRMS.Entities;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Rotativa.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,15 @@ builder.Services.AddScoped<JobService>();
 builder.Services.AddScoped<EmailService>();
 
 builder.Services.AddScoped<QRCodeService>();
+
+builder.Services.AddScoped<IMeetingRoomRepository, MeetingRoomRepository>();
+
+builder.Services.AddScoped<IMeetingRoomService, MeetingRoomService>();
+builder.Services.Configure<ZoomSettings>(
+    builder.Configuration.GetSection("ZoomSettings"));
+
+builder.Services.AddHttpClient<IZoomService, ZoomService>();
+
 
 // Session
 builder.Services.AddDistributedMemoryCache();

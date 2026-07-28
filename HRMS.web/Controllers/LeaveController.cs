@@ -132,39 +132,6 @@ namespace HRMS.Web.Controllers
             return View(leaves);
         }
 
-        // test -------------------------------------------------------------------------------
-
-        //public async Task<IActionResult> FilterLeave()
-        //{
-        //    if (!IsAdminLoggedIn())
-        //        return RedirectToAction("Login", "Admin");
-
-        //    var ApprovedLeaves = await _context.LeaveRequests
-        //        .Where(l => l.Status == "Approved")
-        //        .Include(l => l.Employee)
-        //        .OrderByDescending(l => l.AppliedOn)
-        //        .ToListAsync();
-
-        //    var RejectedLeaves = await _context.LeaveRequests
-        //        .Where(l => l.Status == "Rejected")
-        //        .Include(l => l.Employee)
-        //        .OrderByDescending(l => l.AppliedOn)
-        //        .ToListAsync();
-
-        //    var PendingLeaves = await _context.LeaveRequests
-        //        .Where(l => l.Status == "Pending")
-        //        .Include(l => l.Employee)
-        //        .OrderByDescending(l => l.AppliedOn)
-        //        .ToListAsync();
-
-        //    return View();
-        //}
-
-
-
-
-        // test--------------------------------------------------------------------------------------------------
-
 
         //=========================
         // Approve Leave
