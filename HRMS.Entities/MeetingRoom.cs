@@ -30,14 +30,21 @@ namespace HRMS.Entities
         [Required]
         public TimeSpan EndTime { get; set; }
 
+        // Zoom Meeting ID
         [StringLength(100)]
         public string? MeetingId { get; set; }
 
+        // Zoom Password
         [StringLength(50)]
         public string? MeetingPassword { get; set; }
 
+        // Zoom Join URL (Participants)
         [StringLength(500)]
         public string? JoinUrl { get; set; }
+
+        // Zoom Start URL (Host)
+        [StringLength(500)]
+        public string? StartUrl { get; set; }
 
         [Required]
         [StringLength(30)]

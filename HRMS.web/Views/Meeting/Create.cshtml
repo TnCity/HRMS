@@ -6,9 +6,9 @@
 
 <div class="container mt-4">
 
-    <div class="card shadow-lg rounded-4">
+    <div class="card shadow-lg border-0 rounded-4">
 
-        <div class="card-header bg-primary text-white">
+        <div class="card-header bg-primary text-white py-3">
             <h3 class="mb-0">
                 <i class="bi bi-camera-video-fill"></i>
                 Create Meeting
@@ -19,17 +19,25 @@
 
             <form asp-action="Create" method="post">
 
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
                 <div class="row">
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="Title" class="form-label fw-bold"></label>
-                        <input asp-for="Title" class="form-control" />
+                        <input asp-for="Title"
+                               class="form-control"
+                               placeholder="Enter meeting title" />
                         <span asp-validation-for="Title" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="MeetingDate" class="form-label fw-bold"></label>
-                        <input asp-for="MeetingDate" type="date" class="form-control" />
+                        <input asp-for="MeetingDate"
+                               type="date"
+                               class="form-control"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")" />
                         <span asp-validation-for="MeetingDate" class="text-danger"></span>
                     </div>
 
@@ -37,7 +45,10 @@
 
                 <div class="mb-3">
                     <label asp-for="Description" class="form-label fw-bold"></label>
-                    <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                    <textarea asp-for="Description"
+                              rows="4"
+                              class="form-control"
+                              placeholder="Enter meeting description"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
 
@@ -45,13 +56,17 @@
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="StartTime" class="form-label fw-bold"></label>
-                        <input asp-for="StartTime" type="time" class="form-control" />
+                        <input asp-for="StartTime"
+                               type="time"
+                               class="form-control" />
                         <span asp-validation-for="StartTime" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label asp-for="EndTime" class="form-label fw-bold"></label>
-                        <input asp-for="EndTime" type="time" class="form-control" />
+                        <input asp-for="EndTime"
+                               type="time"
+                               class="form-control" />
                         <span asp-validation-for="EndTime" class="text-danger"></span>
                     </div>
 
@@ -59,22 +74,29 @@
 
                 <div class="mb-3">
                     <label asp-for="CreatedByEmployeeId" class="form-label fw-bold">
-                        Created By Employee Id
+                        Employee ID
                     </label>
-                    <input asp-for="CreatedByEmployeeId" class="form-control" />
+
+                    <input asp-for="CreatedByEmployeeId"
+                           class="form-control"
+                           placeholder="Enter Employee ID" />
+
                     <span asp-validation-for="CreatedByEmployeeId" class="text-danger"></span>
                 </div>
 
-                <div class="d-flex gap-2">
+                <hr />
 
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-check-circle"></i>
+                <div class="d-flex justify-content-between">
+
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left-circle"></i>
+                        Back
+                    </a>
+
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check-circle-fill"></i>
                         Save Meeting
                     </button>
-
-                    <a asp-action="Index" class="btn btn-secondary">
-                        Cancel
-                    </a>
 
                 </div>
 
@@ -86,8 +108,22 @@
 
 </div>
 
-@section Scripts {
+@section Scripts
+{
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        document.querySelector("form").addEventListener("submit", function (e) {
+
+            const start = document.getElementById("StartTime").value;
+            const end = document.getElementById("EndTime").value;
+
+            if (start && end && start >= end) {
+                e.preventDefault();
+                alert("End Time must be later than Start Time.");
+            }
+        });
+    </script>
 }

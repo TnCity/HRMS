@@ -7,10 +7,14 @@ namespace HRMS.Web.Controllers
     public class MeetingController : Controller
     {
         private readonly IMeetingRoomService _meetingRoomService;
+        private readonly IZoomService _zoomService;
 
-        public MeetingController(IMeetingRoomService meetingRoomService)
+        public MeetingController(
+            IMeetingRoomService meetingRoomService,
+            IZoomService zoomService)
         {
             _meetingRoomService = meetingRoomService;
+            _zoomService = zoomService;
         }
 
         // List
@@ -41,6 +45,70 @@ namespace HRMS.Web.Controllers
             TempData["Success"] = "Meeting created successfully.";
 
             return RedirectToAction(nameof(Index));
+        }
+        public async Task<IActionResult> StartMeeting(int id)
+        {
+            var meeting = await _meetingRoomService.GetByIdAsync(id);
+
+            if (meeting == null)
+                return NotFound();
+
+            // If Zoom meeting already exists, don't create another one
+            if (!string.IsNullOrWhiteSpace(meeting.MeetingId))
+            {
+                TempData["Info"] = "Zoom meeting has already been created.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var request = new CreateMeetingRequest
+            {
+                Topic = meeting.Title ?? "HRMS Meeting",
+                StartTime = meeting.MeetingDate.Date.Add(meeting.StartTime),
+                DurationMinutes = (int)(meeting.EndTime - meeting.StartTime).TotalMinutes,
+                TimeZone = "Asia/Kolkata"
+            };
+
+            var zoomMeeting = await _zoomService.CreateMeetingAsync(request);
+
+            meeting.MeetingId = zoomMeeting.Id.ToString();
+            meeting.MeetingPassword = zoomMeeting.Password;
+            meeting.JoinUrl = zoomMeeting.JoinUrl;
+            meeting.StartUrl = zoomMeeting.StartUrl;
+            meeting.Status = "Started";
+
+            await _meetingRoomService.UpdateAsync(meeting);
+
+            TempData["Success"] = "Zoom Meeting created successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        //    Join Meeting  //
+        public async Task<IActionResult> JoinMeeting(int id)
+        {
+            var meeting = await _meetingRoomService.GetByIdAsync(id);
+
+            if (meeting == null)
+                return NotFound();
+
+            if (string.IsNullOrWhiteSpace(meeting.JoinUrl))
+            {
+                TempData["Error"] = "Meeting has not been started yet.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(nameof(MeetingRoom), new { id });
+        }
+
+
+        //meetingroom -------------------------------------------------------------------------------------------
+        public async Task<IActionResult> MeetingRoom(int id)
+        {
+            var meeting = await _meetingRoomService.GetByIdAsync(id);
+
+            if (meeting == null)
+                return NotFound();
+
+            return View(meeting);
         }
 
         // Details

@@ -1,0 +1,152 @@
+﻿@model HRMS.Entities.MeetingRoom
+
+@{
+    ViewData["Title"] = "Meeting Room";
+}
+
+<link rel="stylesheet"
+      href="https://source.zoom.us/3.13.2/css/bootstrap.css" />
+
+<link rel="stylesheet"
+      href="https://source.zoom.us/3.13.2/css/react-select.css" />
+
+<style>
+    #meetingSDKElement {
+        width: 100%;
+        height: 800px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+
+    .meeting-info {
+        margin-bottom: 20px;
+    }
+
+    .meeting-card {
+        box-shadow: 0 5px 20px rgba(0,0,0,.1);
+        border-radius: 12px;
+    }
+</style>
+
+<div class="container-fluid mt-3">
+
+    <div class="card meeting-card">
+
+        <div class="card-header bg-primary text-white">
+
+            <h3 class="mb-0">
+                <i class="bi bi-camera-video-fill"></i>
+                @Model.Title
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row meeting-info">
+
+                <div class="col-md-3">
+                    <strong>Meeting ID</strong><br />
+                    @Model.MeetingId
+                </div>
+
+                <div class="col-md-3">
+                    <strong>Password</strong><br />
+                    @Model.MeetingPassword
+                </div>
+
+                <div class="col-md-3">
+                    <strong>Status</strong><br />
+                    @Model.Status
+                </div>
+
+                <div class="col-md-3 text-end">
+
+                    <button id="joinMeeting"
+                            class="btn btn-success">
+
+                        <i class="bi bi-camera-video-fill"></i>
+                        Join Meeting
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div id="meetingSDKElement"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://source.zoom.us/3.13.2/lib/vendor/react.min.js"></script>
+<script src="https://source.zoom.us/3.13.2/lib/vendor/react-dom.min.js"></script>
+<script src="https://source.zoom.us/3.13.2/zoom-meeting-embedded-3.13.2.min.js"></script>
+
+
+<script>
+
+    const meetingNumber = '@Model.MeetingId';
+    const password = '@Model.MeetingPassword';
+    const sdkKey = '8EMhLO1Saq8Lqyjkf5HPQ';
+    const userName = 'HRMS User';
+
+    const client = ZoomMtgEmbedded.createClient();
+
+    document.getElementById("joinMeeting").addEventListener("click", async function() {
+
+        try {
+
+            console.log("Meeting Number:", meetingNumber);
+
+            const response = await fetch(`/api/zoom/signature/${meetingNumber}?role=1`);
+
+            console.log("API Response:", response);
+
+            const result = await response.json();
+
+            console.log("Signature Result:", result);
+
+            if (!result.success) {
+                alert(result.message);
+                return;
+            }
+
+            console.log("Initializing Zoom SDK...");
+
+            await client.init({
+                zoomAppRoot: document.getElementById("meetingSDKElement"),
+                language: "en-US",
+                patchJsMedia: true,
+                leaveOnPageUnload: true
+            });
+
+            console.log("Joining Meeting...");
+
+            await client.join({
+                sdkKey: sdkKey,
+                signature: result.signature,
+                meetingNumber: meetingNumber,
+                password: password,
+                userName: userName
+            });
+
+            console.log("Meeting Joined Successfully");
+
+        }
+        catch (err) {
+
+            console.error("Zoom Error:", err);
+
+            alert("Check browser console (F12).");
+
+        }
+
+    });
+
+</script>

@@ -1,0 +1,176 @@
+﻿@model IEnumerable<HRMS.Entities.MeetingRoom>
+
+@{
+    ViewData["Title"] = "Meeting Room";
+}
+
+<div class="container-fluid mt-4">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show">
+            @TempData["Info"]
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-lg rounded-4">
+
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+
+            <h3 class="mb-0">
+                <i class="bi bi-camera-video-fill"></i>
+                Meeting Room
+            </h3>
+
+            <a asp-action="Create" class="btn btn-light">
+                <i class="bi bi-plus-circle"></i>
+                Create Meeting
+            </a>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Title</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th width="330">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>@item.Title</td>
+
+                                <td>
+                                    @item.MeetingDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    @item.StartTime - @item.EndTime
+                                </td>
+
+                                <td>
+
+                                    @if (item.Status == "Scheduled")
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Scheduled
+                                        </span>
+                                    }
+                                    else if (item.Status == "Started")
+                                    {
+                                        <span class="badge bg-success">
+                                            Started
+                                        </span>
+                                    }
+                                    else if (item.Status == "Completed")
+                                    {
+                                        <span class="badge bg-secondary">
+                                            Completed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info">
+                                            @item.Status
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (string.IsNullOrWhiteSpace(item.MeetingId))
+                                    {
+                                        <a asp-action="StartMeeting"
+                                           asp-route-id="@item.MeetingRoomId"
+                                           class="btn btn-success btn-sm">
+                                            <i class="bi bi-play-fill"></i>
+                                            Start
+                                        </a>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(item.JoinUrl))
+                                    {
+                                        <a asp-action="JoinMeeting"
+                                           asp-route-id="@item.MeetingRoomId"
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-camera-video-fill"></i>
+                                            Join
+                                        </a>
+                                    }
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.MeetingRoomId"
+                                       class="btn btn-info btn-sm text-white">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.MeetingRoomId"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.MeetingRoomId"
+                                       class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="5" class="text-center text-muted">
+
+                                No meetings found.
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,8 +1,11 @@
-﻿using HRMS.Entities;
-using Microsoft.Extensions.Options;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text;
+using HRMS.Entities;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
 namespace HRMS.BLL.Services
 {
@@ -96,12 +99,36 @@ namespace HRMS.BLL.Services
         //-----------------------------------------------------
         // SDK Signature
         //-----------------------------------------------------
-        public Task<string> GenerateSdkSignatureAsync(
-            long meetingNumber,
-            int role)
+        public Task<string> GenerateSdkSignatureAsync(long meetingNumber, int role)
         {
-            // Will implement after Meeting SDK
-            return Task.FromResult(string.Empty);
+            var sdkKey = _settings.SdkKey;
+            var sdkSecret = _settings.SdkSecret;
+
+            var iat = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 30;
+            var exp = iat + (60 * 60 * 2); // 2 hours
+            var tokenExp = exp;
+
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(sdkSecret));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var payload = new[]
+            {
+                new Claim("sdkKey", sdkKey),
+                new Claim("mn", meetingNumber.ToString()),
+                new Claim("role", role.ToString()),
+                new Claim("iat", iat.ToString(), ClaimValueTypes.Integer64),
+                new Claim("exp", exp.ToString(), ClaimValueTypes.Integer64),
+                new Claim("tokenExp", tokenExp.ToString(), ClaimValueTypes.Integer64),
+                new Claim("appKey", sdkKey)
+    };
+
+            var jwt = new JwtSecurityToken(
+                claims: payload,
+                signingCredentials: credentials);
+
+            var handler = new JwtSecurityTokenHandler();
+
+            return Task.FromResult(handler.WriteToken(jwt));
         }
     }
 }

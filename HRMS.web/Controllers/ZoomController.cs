@@ -119,24 +119,24 @@ namespace HRMS.Web.Controllers
         /// GET: /api/zoom/signature/{meetingNumber}
         /// </summary>
         [HttpGet("signature/{meetingNumber}")]
-        public async Task<IActionResult> GetSignature(long meetingNumber)
+        public async Task<IActionResult> GetSignature(long meetingNumber, int role = 0)
         {
             try
             {
-                var signature = await _zoomService.GenerateSdkSignatureAsync(meetingNumber, 1);
+                var signature = await _zoomService.GenerateSdkSignatureAsync(meetingNumber, role);
 
                 return Ok(new
                 {
-                    Success = true,
-                    Signature = signature
+                    success = true,
+                    signature = signature
                 });
             }
             catch (Exception ex)
             {
                 return BadRequest(new
                 {
-                    Success = false,
-                    Message = ex.Message
+                    success = false,
+                    message = ex.Message
                 });
             }
         }
