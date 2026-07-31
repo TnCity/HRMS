@@ -16,10 +16,19 @@ namespace HRMS.Web.Controllers
             _meetingRoomService = meetingRoomService;
             _zoomService = zoomService;
         }
+        private bool IsAdminLogin()
+        {
+            return HttpContext.Session.GetString("Admin") != null;
+        }
 
         // List
         public async Task<IActionResult> Index()
         {
+            if (!IsAdminLogin())
+            {
+                return RedirectToAction("Login", "Admin");
+            }
+
             var meetings = await _meetingRoomService.GetAllAsync();
             return View(meetings);
         }
@@ -27,6 +36,11 @@ namespace HRMS.Web.Controllers
         // Create
         public IActionResult Create()
         {
+            if (!IsAdminLogin())
+            {
+                return RedirectToAction("Login", "Admin");
+            }
+
             return View();
         }
 
@@ -34,6 +48,10 @@ namespace HRMS.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(MeetingRoom meetingRoom)
         {
+            if (!IsAdminLogin())
+            {
+                return RedirectToAction("Login", "Admin");
+            }
             if (!ModelState.IsValid)
                 return View(meetingRoom);
 
@@ -100,7 +118,8 @@ namespace HRMS.Web.Controllers
         }
 
 
-        //meetingroom -------------------------------------------------------------------------------------------
+        // ----------------------------------------- meetingroom -----------------------------------------
+        // -----------------------------------------------------------------------------------------------
         public async Task<IActionResult> MeetingRoom(int id)
         {
             var meeting = await _meetingRoomService.GetByIdAsync(id);
