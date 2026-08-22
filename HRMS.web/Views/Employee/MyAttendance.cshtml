@@ -1,136 +1,444 @@
-﻿@model List<HRMS.web.Models.AttendanceDetailVM>
+@model List<HRMS.web.Models.AttendanceDetailVM>
 @using System.Linq
 
 @{
+    ViewData["Title"] = "My Attendance & Logs";
+    var totalDays = Model.Count;
     var presentCount = Model.Count(a => a.Status == "Present");
     var absentCount = Model.Count(a => a.Status == "Absent");
     var incompleteCount = Model.Count(a => a.Status == "Incomplete");
+    var attendanceRate = totalDays > 0 ? (int)Math.Round(((double)presentCount / totalDays) * 100) : 0;
 }
 
-<div class="container mt-4">
+<div class="container-fluid px-lg-4 py-3">
 
-    <h3 class="mb-4">📅 My Attendance</h3>
+    <!-- 🔹 PAGE HEADER BANNER -->
+    <div class="hero-wrapper mb-4 p-4 p-lg-5" style="background: linear-gradient(145deg, #064e3b 0%, #047857 50%, #0f172a 100%); border-radius: var(--hrms-radius-lg);">
+        <div class="hero-glow-1" style="background: radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, transparent 70%);"></div>
+        <div class="hero-glow-2" style="background: radial-gradient(circle, rgba(6, 182, 212, 0.35) 0%, transparent 70%);"></div>
 
-    <!-- 🔹 SUMMARY CARDS -->
-    <div class="row text-center mb-4">
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h6>Total Days</h6>
-                <h4>@Model.Count</h4>
+        <div class="row align-items-center position-relative" style="z-index: 2;">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hero-badge mb-0" style="background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.4);">
+                        <i class="bi bi-clock-history text-success"></i> Time & Attendance Hub
+                    </span>
+                    <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1 small">
+                        <i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("MMMM yyyy") Cycle
+                    </span>
+                </div>
+                <h1 class="display-6 fw-bold text-white mb-2">
+                    My Attendance & <span class="text-gradient-accent">Punch Logs</span>
+                </h1>
+                <p class="text-light opacity-90 small mb-0 pe-lg-5">
+                    View your verified check-in/out timestamps, biometric & QR punch logs, and comprehensive monthly attendance history.
+                </p>
             </div>
-        </div>
 
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h6>Present</h6>
-                <h4 class="text-success">@presentCount</h4>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h6>Absent</h6>
-                <h4 class="text-danger">@absentCount</h4>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card p-3 shadow">
-                <h6>Incomplete</h6>
-                <h4 class="text-warning">@incompleteCount</h4>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="/Leave/Apply" class="btn btn-light rounded-pill px-3 py-2 fw-semibold text-success shadow-sm small">
+                        <i class="bi bi-calendar-plus me-1"></i> Request Leave
+                    </a>
+                    <a asp-controller="Employee" asp-action="Dashboard" class="btn btn-hrms-glass px-3 py-2 small">
+                        <i class="bi bi-arrow-left me-1"></i> Dashboard
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 🔹 GRAPH -->
-    <div class="card shadow p-4 mb-4 text-center">
-        <h5 class="mb-3">Attendance Summary</h5>
+    <!-- 🔹 SUMMARY KPI STATS CARDS -->
+    <div class="row g-3 mb-4">
 
-        <div style="width: 300px; height: 300px; margin: auto;">
-            <canvas id="attendanceChart"></canvas>
+        <!-- Total Days -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-primary border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box primary mb-0" style="width: 48px; height: 48px; font-size: 1.3rem;">
+                        <i class="bi bi-calendar-range-fill"></i>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill small fw-bold">Total Days</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Logged Records</h6>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h2 class="display-6 fw-bold mb-0 text-dark">@totalDays</h2>
+                    <span class="small text-muted">days tracked</span>
+                </div>
+            </div>
         </div>
+
+        <!-- Present Days -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-success border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box success mb-0" style="width: 48px; height: 48px; font-size: 1.3rem;">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">@attendanceRate% Ratio</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Present Days</h6>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h2 class="display-6 fw-bold mb-0 text-success">@presentCount</h2>
+                    <span class="small text-muted">days on time</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Absent Days -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-danger border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box rose mb-0" style="width: 48px; height: 48px; font-size: 1.3rem;">
+                        <i class="bi bi-person-x-fill"></i>
+                    </div>
+                    <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill small fw-bold">Absences</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Absent Days</h6>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h2 class="display-6 fw-bold mb-0 text-danger">@absentCount</h2>
+                    <span class="small text-muted">days marked out</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incomplete Punches -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-warning border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box warning mb-0" style="width: 48px; height: 48px; font-size: 1.3rem;">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill small fw-bold">Incomplete</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Missing Logout Punches</h6>
+                <div class="d-flex align-items-baseline gap-2">
+                    <h2 class="display-6 fw-bold mb-0 text-warning">@incompleteCount</h2>
+                    <span class="small text-muted">requires check</span>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <!-- 🔹 TABLE (UPDATED) -->
-    <table class="table table-bordered table-hover shadow">
-        <thead class="table-dark">
-            <tr>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Login</th>
-                <th>Logout</th>
-                <th>Working Hours</th>
-                <th>Punches</th>
-            </tr>
-        </thead>
+    <!-- 🔹 VISUAL ANALYTICS & ATTENDANCE SUMMARY -->
+    <div class="row g-4 mb-4">
 
-        <tbody>
-            @foreach (var a in Model)
-            {
-                <tr>
-                    <td>@a.Date.ToString("dd MMM yyyy")</td>
+        <!-- Chart Card -->
+        <div class="col-lg-5">
+            <div class="card hrms-card p-4 h-100 text-center">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-pie-chart-fill text-success"></i> Attendance Ratio
+                    </h5>
+                    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">Monthly Overview</span>
+                </div>
+                <p class="text-muted small text-start mb-3">Distribution of present, absent, and incomplete attendance punches.</p>
 
-                    <td>
-                        @if (a.Status == "Present")
+                <div class="position-relative d-flex align-items-center justify-content-center" style="height: 240px;">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+
+                <div class="d-flex justify-content-center gap-4 mt-3 pt-3 border-top small">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #10b981;"></span>
+                        <span class="fw-bold">Present (@presentCount)</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #ef4444;"></span>
+                        <span class="fw-bold">Absent (@absentCount)</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background: #f59e0b;"></span>
+                        <span class="fw-bold">Incomplete (@incompleteCount)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Performance & Rules Card -->
+        <div class="col-lg-7">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-speedometer2 text-primary"></i> Attendance Performance Score
+                        </h5>
+                        <span class="badge @(attendanceRate >= 80 ? "bg-success" : attendanceRate >= 60 ? "bg-warning text-dark" : "bg-danger") px-3 py-2 rounded-pill fw-bold">
+                            @attendanceRate% Overall Rating
+                        </span>
+                    </div>
+
+                    <div class="progress mb-4" style="height: 12px; border-radius: var(--hrms-radius-pill);">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: @(totalDays > 0 ? (presentCount * 100 / totalDays) : 0)%;" title="Present: @presentCount"></div>
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: @(totalDays > 0 ? (incompleteCount * 100 / totalDays) : 0)%;" title="Incomplete: @incompleteCount"></div>
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: @(totalDays > 0 ? (absentCount * 100 / totalDays) : 0)%;" title="Absent: @absentCount"></div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border border-light">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-alarm text-primary fs-5"></i>
+                                    <span class="fw-bold small text-dark">Shift Policy</span>
+                                </div>
+                                <p class="small text-muted mb-0">Standard Office Hours: 09:00 AM – 06:00 PM (Monday to Friday).</p>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light border border-light">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="bi bi-qr-code-scan text-success fs-5"></i>
+                                    <span class="fw-bold small text-dark">QR & Biometrics</span>
+                                </div>
+                                <p class="small text-muted mb-0">Scan at entrance terminal to record real-time clock-in timestamp.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info d-flex align-items-center gap-2 mb-0 py-2 px-3 rounded-3 small">
+                    <i class="bi bi-info-circle-fill fs-5 text-info"></i>
+                    <span>Need corrections for missing punches or leave adjustments? Please submit a request via <a href="/Leave/Apply" class="fw-bold text-decoration-none">Leave Management</a>.</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 🔹 ATTENDANCE LOG TABLE CARD -->
+    <div class="card hrms-card p-4 mb-4">
+
+        <!-- Table Header Controls -->
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+            <div>
+                <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                    <i class="bi bi-table text-primary"></i> Daily Attendance History
+                </h5>
+                <small class="text-muted">Itemized log of dates, check-ins, check-outs, hours logged, and sequential punches</small>
+            </div>
+
+            <!-- Filters -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="input-group input-group-sm" style="width: 220px;">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="attendanceSearch" class="form-control border-start-0" placeholder="Search by date..." onkeyup="filterAttendanceTable()" />
+                </div>
+
+                <select id="statusFilter" class="form-select form-select-sm" style="width: 150px;" onchange="filterAttendanceTable()">
+                    <option value="">All Statuses</option>
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Incomplete">Incomplete</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="attendanceTable">
+                <thead class="table-light">
+                    <tr class="small text-uppercase text-muted fw-bold">
+                        <th style="min-width: 150px;">Date</th>
+                        <th style="min-width: 130px;">Status</th>
+                        <th style="min-width: 120px;">Check-In</th>
+                        <th style="min-width: 120px;">Check-Out</th>
+                        <th style="min-width: 130px;">Working Hours</th>
+                        <th style="min-width: 220px;">Punch Timeline</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        @foreach (var a in Model)
                         {
-                            <span class="badge bg-success">Present</span>
-                        }
-                        else if (a.Status == "Incomplete")
-                        {
-                            <span class="badge bg-warning text-dark">Incomplete</span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-danger">Absent</span>
-                        }
-                    </td>
+                            <tr>
+                                <!-- Date -->
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="p-2 rounded-3 bg-light text-primary text-center" style="min-width: 40px;">
+                                            <i class="bi bi-calendar-event fs-6"></i>
+                                        </div>
+                                        <div>
+                                            <span class="d-block fw-bold text-dark attendance-date">@a.Date.ToString("dd MMM yyyy")</span>
+                                            <small class="text-muted">@a.Date.ToString("dddd")</small>
+                                        </div>
+                                    </div>
+                                </td>
 
-                    <td>
-                        @(a.Login != null ? ((DateTime)a.Login).ToString("hh:mm tt") : "-")
-                    </td>
+                                <!-- Status Badge -->
+                                <td>
+                                    @if (a.Status == "Present")
+                                    {
+                                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold attendance-status">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Present
+                                        </span>
+                                    }
+                                    else if (a.Status == "Incomplete")
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill fw-bold attendance-status">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Incomplete
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger px-3 py-2 rounded-pill fw-bold attendance-status">
+                                            <i class="bi bi-x-circle-fill me-1"></i> Absent
+                                        </span>
+                                    }
+                                </td>
 
-                    <td>
-                        @(a.Logout != null ? ((DateTime)a.Logout).ToString("hh:mm tt") : "-")
-                    </td>
+                                <!-- Login Time -->
+                                <td>
+                                    @if (a.Login != null)
+                                    {
+                                        <span class="fw-semibold text-dark">
+                                            <i class="bi bi-box-arrow-in-right text-success me-1"></i>
+                                            @(((DateTime)a.Login).ToString("hh:mm tt"))
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
 
-                    <td>
-                        @(a.WorkingHours != null ? a.WorkingHours + " hrs" : "-")
-                    </td>
+                                <!-- Logout Time -->
+                                <td>
+                                    @if (a.Logout != null)
+                                    {
+                                        <span class="fw-semibold text-dark">
+                                            <i class="bi bi-box-arrow-right text-danger me-1"></i>
+                                            @(((DateTime)a.Logout).ToString("hh:mm tt"))
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
 
-                    <td>
-                        @if (a.Punches != null && a.Punches.Count > 0)
-                        {
-                            @string.Join(" → ", a.Punches)
+                                <!-- Working Hours -->
+                                <td>
+                                    @if (a.WorkingHours > 0)
+                                    {
+                                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+                                            <i class="bi bi-stopwatch me-1 text-primary"></i> @a.WorkingHours hrs
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+
+                                <!-- Sequential Punches -->
+                                <td>
+                                    @if (a.Punches != null && a.Punches.Count > 0)
+                                    {
+                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                            @for (int i = 0; i < a.Punches.Count; i++)
+                                            {
+                                                <span class="badge bg-light text-dark border px-2 py-1 small rounded-2 font-monospace">
+                                                    @a.Punches[i]
+                                                </span>
+                                                @if (i < a.Punches.Count - 1)
+                                                {
+                                                    <i class="bi bi-arrow-right text-muted small"></i>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">No punch data</span>
+                                    }
+                                </td>
+                            </tr>
                         }
-                        else
-                        {
-                            <span>-</span>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-calendar-x display-4 d-block mb-3 text-light"></i>
+                                <h5>No Attendance Records Found</h5>
+                                <p class="small mb-0">Attendance punch logs will be displayed here once recorded.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
 
 </div>
 
-<!-- 🔹 CHART.JS -->
+<!-- 🔹 CHART.JS & TABLE FILTER SCRIPT -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    var ctx = document.getElementById('attendanceChart').getContext('2d');
-
-    new Chart(ctx, {
-    type: 'doughnut',
-    data: {
-    labels: ['Present', 'Absent', 'Incomplete'],
-    datasets: [{
-    data: [@presentCount, @absentCount, @incompleteCount]
-    }]
-    },
-    options: {
-    responsive: true,
-    maintainAspectRatio: false
-    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('attendanceChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Absent', 'Incomplete'],
+                    datasets: [{
+                        data: [@presentCount, @absentCount, @incompleteCount],
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return ' ' + context.label + ': ' + context.raw + ' days';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
     });
+
+    function filterAttendanceTable() {
+        const searchVal = document.getElementById('attendanceSearch').value.toLowerCase();
+        const statusVal = document.getElementById('statusFilter').value.toLowerCase();
+        const rows = document.querySelectorAll('#attendanceTable tbody tr');
+
+        rows.forEach(row => {
+            const dateCell = row.querySelector('.attendance-date');
+            const statusCell = row.querySelector('.attendance-status');
+
+            if (!dateCell || !statusCell) return;
+
+            const dateText = dateCell.textContent.toLowerCase();
+            const statusText = statusCell.textContent.toLowerCase();
+
+            const matchesSearch = dateText.includes(searchVal);
+            const matchesStatus = statusVal === '' || statusText.includes(statusVal);
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
 </script>

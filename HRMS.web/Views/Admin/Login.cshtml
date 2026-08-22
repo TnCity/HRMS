@@ -1,188 +1,173 @@
-﻿@* @model HRMS.Entities.Admin
-
-<div class="container-fluid vh-100 d-flex justify-content-center align-items-start pt-5"
-     style="background: linear-gradient(135deg, #1e3c72, #2a5298);">
-
-    <div class="row shadow-lg rounded-4 overflow-hidden"
-         style="width:900px; height:500px; backdrop-filter: blur(10px);">
-
-        <!-- LEFT SIDE (25%) -->
-        <div class="col-md-3 d-flex flex-column justify-content-center align-items-center text-white"
-             style="background: linear-gradient(160deg, #4e73df, #224abe);">
-
-            <div class="text-center px-3">
-                <h4 class="fw-bold">
-                    Empowering people, Simplifying processes
-                </h4>
-
-                <div class="mt-4">
-                    <img src="~/images/logo.png" alt="logo" style="width:80px;" />
-                </div>
-
-                <p class="mt-3 small fw-semibold">HRMS SYSTEM</p>
-            </div>
-        </div>
-
-
-        <!-- RIGHT SIDE (75%) -->
-        <div class="col-md-9 d-flex justify-content-center align-items-center"
-             style="background: rgba(255,255,255,0.95);">
-
-            <div style="width:320px;">
-
-                <div class="text-center mb-4">
-                    <h3 class="fw-semibold text-dark">Sign-in</h3>
-                    <p class="text-muted small">Welcome back! Please login</p>
-                </div>
-
-                <form method="post" asp-action="Login">
-
-                    <!-- Email -->
-                    <div class="mb-3">
-                        <input type="email" asp-for="EmailId"
-                               class="form-control border-0 border-bottom rounded-0 shadow-none"
-                               placeholder="Email" required />
-                        <span asp-validation-for="EmailId" class="text-danger small"></span>
-                    </div>
-
-                    <!-- Password -->
-                    <div class="mb-4">
-                        <input type="password" asp-for="Password"
-                               class="form-control border-0 border-bottom rounded-0 shadow-none"
-                               placeholder="Password" required />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-
-                    <!-- Button -->
-                    <button type="submit"
-                            class="btn w-100 text-white fw-semibold"
-                            style="background: linear-gradient(135deg, #4e73df, #224abe); border:none;">
-                        Login
-                    </button>
-
-                    <!-- Register -->
-                    <div class="text-center mt-3">
-                        <small>Don't have an account?</small>
-                        <a asp-controller="Admin" asp-action="Register"
-                               class="text-decoration-none fw-semibold text-primary">
-                            Signup Here
-                        </a>
-                    </div>
-
-                    <!-- Error -->
-                    @if (ViewBag.Error != null)
-                    {
-                        <div class="alert alert-danger mt-3 text-center p-2">
-                            @ViewBag.Error
-                        </div>
-                    }
-
-                </form>
-
-            </div>
-
-        </div>
-
-    </div>
-</div> *@
-
-
-
-
-                               @*
-                                   Apply Multilanguage.
-                               *@
-
-
-
 @using Microsoft.Extensions.Localization
 @using HRMS.web
 @inject IStringLocalizer<SharedResource> Localizer
 
 @model HRMS.Entities.Admin
 
-<div class="container-fluid vh-100 d-flex justify-content-center align-items-start pt-5"
-     style="background: linear-gradient(135deg, #1e3c72, #2a5298);">
+@{
+    ViewData["Title"] = Localizer["Login"] + " - HR Admin";
+}
 
-    <div class="row shadow-lg rounded-4 overflow-hidden"
-         style="width:900px; height:500px; backdrop-filter: blur(10px);">
+<div class="auth-page-container">
 
-        <!-- LEFT SIDE (25%) -->
-        <div class="col-md-3 d-flex flex-column justify-content-center align-items-center text-white"
-             style="background: linear-gradient(160deg, #4e73df, #224abe);">
+    <div class="auth-card-wrapper">
+        <div class="row g-0">
 
-            <div class="text-center px-3">
-                <h4 class="fw-bold">
-                    @Localizer["EmpoweringText"]
-                </h4>
+            <!-- 🔹 LEFT BRANDING PANEL -->
+            <div class="col-lg-5 auth-brand-side">
+                <div class="auth-brand-glow"></div>
 
-                <div class="mt-4">
-                    <img src="~/images/logo.png" alt="logo" style="width:80px;" />
+                <div class="position-relative" style="z-index: 2;">
+                    <!-- Brand -->
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <img src="~/images/logo.png" alt="HRMS Logo" style="height: 38px; width: auto;" />
+                        <span class="fs-4 fw-extrabold text-white">HRMS<span class="hrms-brand-badge ms-2">Admin</span></span>
+                    </div>
+
+                    <h2 class="display-6 fw-bold mb-3 text-white">
+                        @Localizer["EmpoweringText"]
+                    </h2>
+                    <p class="text-light opacity-80 small mb-4">
+                        Centralized management hub for workforce directories, automated salary disbursements, leave approval pipelines, and executive KPI reports.
+                    </p>
+
+                    <!-- Feature Highlights -->
+                    <div class="d-flex flex-column gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-2 small text-light opacity-90">
+                            <i class="bi bi-shield-lock-fill text-success fs-5"></i>
+                            <span>Secure Administrative Privileges</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 small text-light opacity-90">
+                            <i class="bi bi-people-fill text-info fs-5"></i>
+                            <span>Full Staff & Department Oversight</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 small text-light opacity-90">
+                            <i class="bi bi-cash-stack text-warning fs-5"></i>
+                            <span>Automated Payroll & Tax Computations</span>
+                        </div>
+                    </div>
                 </div>
 
-                <p class="mt-3 small fw-semibold">@Localizer["HRMSSystem"]</p>
+                <!-- Bottom Status -->
+                <div class="position-relative small text-light opacity-75" style="z-index: 2;">
+                    <i class="bi bi-shield-check me-1 text-success"></i>
+                    <span>@Localizer["HRMSSystem"] &bull; Enterprise Edition</span>
+                </div>
             </div>
-        </div>
 
+            <!-- 🔹 RIGHT FORM PANEL -->
+            <div class="col-lg-7 auth-form-side">
 
-        <!-- RIGHT SIDE (75%) -->
-        <div class="col-md-9 d-flex justify-content-center align-items-center"
-             style="background: rgba(255,255,255,0.95);">
-
-            <div style="width:320px;">
-
-                <div class="text-center mb-4">
-                    <h3 class="fw-semibold text-dark">@Localizer["Login"]</h3>
-                    <p class="text-muted small">@Localizer["WelcomeBack"]</p>
+                <div class="mb-4">
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold small text-uppercase mb-2">
+                        HR Administrator Access
+                    </span>
+                    <h3 class="fw-bold text-dark mb-1">@Localizer["Login"]</h3>
+                    <p class="text-muted small mb-0">@Localizer["WelcomeBack"]</p>
                 </div>
 
-                <form method="post" asp-action="Login">
+                <!-- Alerts -->
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div>@ViewBag.Error</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
 
-                    <!-- Email -->
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <div>@TempData["Success"]</div>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form method="post" asp-action="Login" id="adminLoginForm">
+
+                    <!-- Email Field -->
                     <div class="mb-3">
-                        <input type="email" asp-for="EmailId"
-                               class="form-control border-0 border-bottom rounded-0 shadow-none"
-                               placeholder="@Localizer["Email"]" required />
+                        <label class="form-label fw-semibold small text-muted">@Localizer["Email"] <span class="text-danger">*</span></label>
+                        <div class="auth-input-group">
+                            <i class="bi bi-envelope auth-input-icon"></i>
+                            <input type="email"
+                                   asp-for="EmailId"
+                                   class="form-control auth-input"
+                                   placeholder="@Localizer["Email"]"
+                                   autocomplete="email"
+                                   required />
+                        </div>
                         <span asp-validation-for="EmailId" class="text-danger small"></span>
                     </div>
 
-                    <!-- Password -->
+                    <!-- Password Field -->
                     <div class="mb-4">
-                        <input type="password" asp-for="Password"
-                               class="form-control border-0 border-bottom rounded-0 shadow-none"
-                               placeholder="@Localizer["Password"]" required />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label fw-semibold small text-muted mb-0">@Localizer["Password"] <span class="text-danger">*</span></label>
+                        </div>
+                        <div class="auth-input-group mt-1">
+                            <i class="bi bi-shield-lock auth-input-icon"></i>
+                            <input type="password"
+                                   asp-for="Password"
+                                   id="adminLoginPassword"
+                                   class="form-control auth-input"
+                                   placeholder="@Localizer["Password"]"
+                                   autocomplete="current-password"
+                                   required />
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('adminLoginPassword', this)" title="Toggle password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 
-                    <!-- Button -->
-                    <button type="submit"
-                            class="btn w-100 text-white fw-semibold"
-                            style="background: linear-gradient(135deg, #4e73df, #224abe); border:none;">
-                        @Localizer["Login"]
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-hrms-primary w-100 py-3 mb-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> @Localizer["Login"]
                     </button>
 
-                    <!-- Register -->
-                    @* <div class="text-center mt-3">
-                        <small>Don't have an account?</small>
-                        <a asp-controller="Admin" asp-action="Register"
-                               class="text-decoration-none fw-semibold text-primary">
-                            Signup Here
+                    <!-- Switch to Register -->
+                    <div class="text-center pt-2">
+                        <span class="text-muted small">New HR Administrator?</span>
+                        <a asp-controller="Admin" asp-action="Register" class="fw-bold text-primary text-decoration-none ms-1 small">
+                            Register Account <i class="bi bi-arrow-right-short"></i>
                         </a>
-                    </div> *@
+                    </div>
 
-                    <!-- Error -->
-                    @if (ViewBag.Error != null)
-                    {
-                        <div class="alert alert-danger mt-3 text-center p-2">
-                            @ViewBag.Error
-                        </div>
-                    }
+                    <!-- Switch to Employee Portal -->
+                    <div class="text-center mt-3 pt-3 border-top">
+                        <span class="text-muted small">Looking for employee access?</span>
+                        <a asp-controller="Employee" asp-action="Login" class="text-decoration-none fw-semibold text-secondary ms-1 small">
+                            Go to Employee Portal <i class="bi bi-person-badge"></i>
+                        </a>
+                    </div>
 
                 </form>
 
             </div>
 
         </div>
-
     </div>
+
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+    </script>
+}

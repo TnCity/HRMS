@@ -1,185 +1,351 @@
-﻿
-
 @{
     ViewData["Title"] = "Admin Dashboard";
+    int totalEmp = ViewBag.TotalEmployees != null ? (int)ViewBag.TotalEmployees : 0;
+    int present = ViewBag.PresentToday != null ? (int)ViewBag.PresentToday : 0;
+    int absent = ViewBag.AbsentToday != null ? (int)ViewBag.AbsentToday : 0;
+    int pendingLeaves = ViewBag.PendingLeaves != null ? (int)ViewBag.PendingLeaves : 0;
+    int attendanceRate = totalEmp > 0 ? (int)Math.Round(((double)present / totalEmp) * 100) : 0;
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<div class="container-fluid px-lg-4 py-3">
 
-<style>
-    body {
-        background: linear-gradient(135deg, #eef2f7, #f8fbff);
-    }
+    <!-- 🔹 WELCOME & EXECUTIVE BANNER -->
+    <div class="hero-wrapper mb-4 p-4 p-lg-5" style="border-radius: var(--hrms-radius-lg);">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
 
-    .dashboard-title {
-        font-weight: 700;
-    }
+        <div class="row align-items-center position-relative" style="z-index: 2;">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="hero-badge mb-0">
+                        <i class="bi bi-shield-check text-success"></i> HR Administration Console
+                    </span>
+                    <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1 small">
+                        <i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+                    </span>
+                </div>
+                <h1 class="display-6 fw-bold text-white mb-2">
+                    Welcome Back, <span class="text-gradient-accent">@(ViewBag.AdminEmail ?? "Administrator")</span>
+                </h1>
+                <p class="text-light opacity-90 small mb-0 pe-lg-5">
+                    Here is your real-time workforce pulse. You have <strong class="text-warning">@pendingLeaves pending leave requests</strong> awaiting review today.
+                </p>
+            </div>
 
-    .card {
-        border: none;
-        border-radius: 18px;
-        transition: all 0.3s ease;
-    }
-
-        .card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
-        }
-
-        .card i {
-            font-size: 42px;
-            margin-bottom: 12px;
-        }
-
-    .btn-custom {
-        border-radius: 25px;
-        font-weight: 500;
-        padding: 10px;
-    }
-
-    .text-purple {
-        color: #6f42c1;
-    }
-</style>
-
-<div class="container mt-5">
-
-    <!-- Title -->
-    <div class="text-center mb-5">
-        <h2 class="dashboard-title">📊 Admin Dashboard</h2>
-        <p class="text-muted">Manage your Entire HR system efficiently</p>
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a asp-controller="Employee" asp-action="Create" class="btn btn-light rounded-pill px-3 py-2 fw-semibold text-primary shadow-sm small">
+                        <i class="bi bi-person-plus-fill me-1"></i> Add Employee
+                    </a>
+                    <a href="/Leave/Manage" class="btn btn-warning rounded-pill px-3 py-2 fw-semibold shadow-sm small">
+                        <i class="bi bi-clock-history me-1"></i> Leave Queue (@pendingLeaves)
+                    </a>
+                    <a href="/Payroll/Generate" class="btn btn-hrms-glass px-3 py-2 small">
+                        <i class="bi bi-cash-stack me-1"></i> Run Payroll
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <!-- 🔹 TOP KPI STATS METRIC CARDS -->
+    <div class="row g-3 mb-4">
 
-
-    <!-- Tests ------------------------------------------------------->
-
-    <div class="row text-center">
-
-        <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div class="card shadow border-0" style="background-color:#e6ffff;">
-                <div class="card-body">
-                    <h6>Total Employees</h6>
-                    <h2>@ViewBag.TotalEmployees</h2>
+        <!-- 1. Total Employees -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-primary border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box primary mb-0" style="width: 50px; height: 50px; font-size: 1.4rem;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill small fw-bold">Active Staff</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Total Workforce</h6>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <h2 class="display-6 fw-bold mb-0 text-dark">@totalEmp</h2>
+                    <span class="small text-muted">registered</span>
+                </div>
+                <div class="pt-2 border-top">
+                    <a asp-controller="Employee" asp-action="Index" class="small fw-bold text-primary text-decoration-none d-flex align-items-center justify-content-between">
+                        <span>View Staff Directory</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div class="card shadow border-0" style="background-color:#e6ffff;">
-                <div class="card-body">
-                    <h6>Present Today</h6>
-                    <h2>@ViewBag.PresentToday</h2>
+        <!-- 2. Present Today -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-success border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box success mb-0" style="width: 50px; height: 50px; font-size: 1.4rem;">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
+                    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">@attendanceRate% Checked In</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Present Today</h6>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <h2 class="display-6 fw-bold mb-0 text-success">@present</h2>
+                    <span class="small text-muted">of @totalEmp staff</span>
+                </div>
+                <div class="pt-2 border-top">
+                    <a href="/Reports/AttendanceReport" class="small fw-bold text-success text-decoration-none d-flex align-items-center justify-content-between">
+                        <span>Attendance Report</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div class="card shadow border-0" style="background-color:#e6ffff;">
-                <div class="card-body">
-                    <h6>Absent Today</h6>
-                    <h2>@ViewBag.AbsentToday</h2>
+        <!-- 3. Absent Today -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-danger border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box rose mb-0" style="width: 50px; height: 50px; font-size: 1.4rem;">
+                        <i class="bi bi-person-x-fill"></i>
+                    </div>
+                    <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill small fw-bold">Unmarked / Out</span>
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Absent Today</h6>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <h2 class="display-6 fw-bold mb-0 text-danger">@absent</h2>
+                    <span class="small text-muted">members absent</span>
+                </div>
+                <div class="pt-2 border-top">
+                    <a href="/Reports/AttendanceReport" class="small fw-bold text-danger text-decoration-none d-flex align-items-center justify-content-between">
+                        <span>Inspect Absences</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-3 col-md-6 col-sm-12 mb-4">
-            <div class="card shadow border-0" style="background-color:#e6ffff;">
-                <div class="card-body">
-                    <h6>Pending Leaves</h6>
-                    <h2>@ViewBag.PendingLeaves</h2>
+        <!-- 4. Pending Leaves -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-warning border-4 hover-lift">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="feature-icon-box warning mb-0" style="width: 50px; height: 50px; font-size: 1.4rem;">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                    @if (pendingLeaves > 0)
+                    {
+                        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill small fw-bold">Action Needed</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">All Cleared</span>
+                    }
+                </div>
+                <h6 class="text-muted small fw-bold text-uppercase mb-1">Pending Leave Requests</h6>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <h2 class="display-6 fw-bold mb-0 text-warning">@pendingLeaves</h2>
+                    <span class="small text-muted">requests</span>
+                </div>
+                <div class="pt-2 border-top">
+                    <a href="/Leave/Manage" class="small fw-bold text-warning text-decoration-none d-flex align-items-center justify-content-between">
+                        <span>Review & Approve</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <div class="d-flex align-items-center my-4">
-        <hr class="flex-grow-1">
-        <span class="px-4 fw-bold fs-3 text-primary">
-            MANAGEMENT MODULES
-        </span>
-        <hr class="flex-grow-1">
+    <!-- 🔹 QUICK ACTION SHORTCUTS -->
+    <div class="card hrms-card p-3 p-lg-4 mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                    <i class="bi bi-lightning-charge-fill text-warning"></i> Quick Operations
+                </h5>
+                <small class="text-muted">Instant shortcuts for frequent HR administrative workflows</small>
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Employee" asp-action="Create" class="btn btn-outline-primary w-100 p-3 rounded-3 text-center d-flex flex-column align-items-center gap-2 text-decoration-none hover-lift">
+                    <i class="bi bi-person-plus-fill fs-3"></i>
+                    <span class="small fw-bold">Add Employee</span>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <a href="/Leave/Manage" class="btn btn-outline-warning w-100 p-3 rounded-3 text-center d-flex flex-column align-items-center gap-2 text-decoration-none hover-lift">
+                    <i class="bi bi-calendar2-check fs-3"></i>
+                    <span class="small fw-bold">Approve Leaves</span>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <a href="/Payroll/Generate" class="btn btn-outline-success w-100 p-3 rounded-3 text-center d-flex flex-column align-items-center gap-2 text-decoration-none hover-lift">
+                    <i class="bi bi-cash-stack fs-3"></i>
+                    <span class="small fw-bold">Generate Payslips</span>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <a href="/Task/AddTask" class="btn btn-outline-info w-100 p-3 rounded-3 text-center d-flex flex-column align-items-center gap-2 text-decoration-none hover-lift">
+                    <i class="bi bi-check2-square fs-3"></i>
+                    <span class="small fw-bold">Assign Tasks</span>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <a asp-controller="Admin" asp-action="AddHoliday" class="btn btn-outline-secondary w-100 p-3 rounded-3 text-center d-flex flex-column align-items-center gap-2 text-decoration-none hover-lift">
+                    <i class="bi bi-calendar-plus fs-3"></i>
+                    <span class="small fw-bold">Add Holiday</span>
+                </a>
+            </div>
+
+            <div class="col-lg-2 col-md-4 col-6">
+                <a href="/Meeting/Index" class="btn btn-outline-dark w-100 p-3 rounded-3 text-center d-flex flex-column align-items-center gap-2 text-decoration-none hover-lift">
+                    <i class="bi bi-camera-video-fill fs-3"></i>
+                    <span class="small fw-bold">Join Meeting</span>
+                </a>
+            </div>
+        </div>
     </div>
 
+    <!-- 🔹 SECTION HEADER -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">HR Management Modules</h4>
+            <p class="text-muted small mb-0">Access and control core HR departments and operational pipelines</p>
+        </div>
+    </div>
 
-    <!-- Cards -->
-    <div class="row g-4 justify-content-center">
+    <!-- 🔹 MANAGEMENT MODULES GRID -->
+    <div class="row g-4 mb-4">
 
-        <!-- Employees -->
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center p-4 h-100" style="background:#f0f7ff;">
-                <i class="bi bi-people-fill text-primary"></i>
-                <h4 class="fw-semibold">Employees</h4>
-                <p class="text-muted">Manage all employee records</p>
-                <a asp-controller="Employee" asp-action="Index"
-                       class="btn btn-primary btn-custom w-100">
-                    View Employees
+        <!-- 1. Employees -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box primary mb-0">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill small fw-bold">Personnel</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Employee Directory</h5>
+                    <p class="text-muted small mb-4">
+                        Maintain master employee profiles, manage contact info, track joining dates, and oversee designations.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Employee" asp-action="Index" class="btn btn-hrms-primary w-100 py-2">
+                        <i class="bi bi-eye me-1"></i> View Employees
+                    </a>
+                    <a asp-controller="Employee" asp-action="Create" class="btn btn-outline-primary rounded-pill px-3 py-2" title="Add New Employee">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Departments -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box success mb-0">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">Structure</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Departments</h5>
+                    <p class="text-muted small mb-4">
+                        Configure organizational departments, map team heads, and align company divisions for reporting.
+                    </p>
+                </div>
+                <a asp-controller="Department" asp-action="Index" class="btn btn-hrms-success w-100 py-2">
+                    <i class="bi bi-building-gear me-1"></i> Manage Departments
                 </a>
             </div>
         </div>
 
-        <!-- Departments -->
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center p-4 h-100" style="background:#f0fff4;">
-                <i class="bi bi-building text-success"></i>
-                <h4 class="fw-semibold">Departments</h4>
-                <p class="text-muted">Manage company departments</p>
-                <a asp-controller="Department" asp-action="Index"
-                       class="btn btn-success btn-custom w-100">
-                    View Departments
+        <!-- 3. Reports & Analytics -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box purple mb-0">
+                            <i class="bi bi-bar-chart-line-fill"></i>
+                        </div>
+                        <span class="badge bg-purple-subtle text-purple px-3 py-1 rounded-pill small fw-bold" style="background:#f3e8ff; color:#9333ea;">Intelligence</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Reports & Analytics</h5>
+                    <p class="text-muted small mb-4">
+                        Generate monthly attendance logs, employee performance ratings, and custom workforce reports.
+                    </p>
+                </div>
+                <a asp-controller="Reports" asp-action="ManageReports" class="btn btn-dark w-100 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-file-earmark-bar-graph me-1"></i> View All Reports
                 </a>
             </div>
         </div>
 
-        <!-- Reports -->
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center p-4 h-100" style="background:#f5f0ff;">
-                <i class="bi bi-bar-chart-fill text-purple"></i>
-                <h4 class="fw-semibold">Reports</h4>
-                <p class="text-muted">View attendance & analytics</p>
-                <a asp-controller="Reports" asp-action="ManageReports"
-                       class="btn btn-dark btn-custom w-100">
-                    View Reports
+        <!-- 4. Leave Management -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box warning mb-0">
+                            <i class="bi bi-calendar-check-fill"></i>
+                        </div>
+                        <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill small fw-bold">Time-Off</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Leave Management</h5>
+                    <p class="text-muted small mb-4">
+                        Approve or reject employee leave requests, track quota balances, and inspect leave history logs.
+                    </p>
+                </div>
+                <a href="/Leave/Manage" class="btn btn-warning w-100 py-2 rounded-pill fw-bold text-dark">
+                    <i class="bi bi-check2-circle me-1"></i> Manage Leaves (@pendingLeaves)
                 </a>
             </div>
         </div>
 
-        <!-- Leave -->
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center p-4 h-100" style="background:#fff7f0;">
-                <i class="bi bi-calendar-check-fill text-warning"></i>
-                <h4 class="fw-semibold">Leave Management</h4>
-                <p class="text-muted">Handle employee leave requests</p>
-                <a href="/Leave/Manage"
-                       class="btn btn-warning btn-custom w-100">
-                    Manage Leave
+        <!-- 5. Salary Management -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box success mb-0">
+                            <i class="bi bi-currency-rupee"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold">Compensation</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Salary Structures</h5>
+                    <p class="text-muted small mb-4">
+                        Define basic pay, house rent allowance (HRA), medical perks, provident fund (PF), and bonus formulas.
+                    </p>
+                </div>
+                <a href="/Salary/Create" class="btn btn-hrms-success w-100 py-2">
+                    <i class="bi bi-sliders me-1"></i> Configure Salaries
                 </a>
             </div>
         </div>
 
-        <!-- Salary -->
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center p-4 h-100" style="background:#fef6ff;">
-                <i class="bi bi-currency-rupee text-success"></i>
-                <h4 class="fw-semibold">Salary Management</h4>
-                <p class="text-muted">Update and manage salaries</p>
-                <a href="/Salary/Create"
-                       class="btn btn-success btn-custom w-100">
-                    Manage Salary
-                </a>
-            </div>
-        </div>
-
-        <!--For RECRUITMENT -->
-        <div class="col-md-4">
-            <div class="card shadow-sm text-center p-4 h-100" style="background:#fef6ff;">
-                <i class="bi bi-people text-success"></i>
-                <h4 class="fw-semibold">Recruitment</h4>
-                <p class="text-muted">Update and manage Job Application.</p>
-                <a href="/job/ManageRecruitment"
-                   class="btn btn-primary btn-custom w-100">
-                    Manage recruitment
+        <!-- 6. Recruitment & Hiring -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card hrms-card p-4 h-100 d-flex flex-column justify-content-between hover-lift">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box info mb-0">
+                            <i class="bi bi-briefcase-fill"></i>
+                        </div>
+                        <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill small fw-bold">Talent</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">Recruitment Hub</h5>
+                    <p class="text-muted small mb-4">
+                        Publish open job requisitions, evaluate candidate applications, and record interview feedback ratings.
+                    </p>
+                </div>
+                <a href="/Job/Index" class="btn btn-hrms-secondary w-100 py-2">
+                    <i class="bi bi-person-lines-fill me-1"></i> Manage Recruitment
                 </a>
             </div>
         </div>

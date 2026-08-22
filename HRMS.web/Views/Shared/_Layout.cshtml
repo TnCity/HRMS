@@ -1,326 +1,442 @@
-﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HRMS</title>
+    <title>@ViewData["Title"] - HRMS Enterprise</title>
 
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS Libraries -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/HRMS.web.styles.css" asp-append-version="true" />
-
-    <!-- Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <style>
-            .sidebar {
-                width: 240px;
-                min-height: 100vh;
-            }
-
-                .sidebar .nav-link {
-                    border-radius: 8px;
-                    padding: 10px;
-                    transition: 0.3s;
-                }
-
-                    .sidebar .nav-link:hover {
-                        background: rgba(255,255,255,0.1);
-                    }
-    </style>
 </head>
 
 <body>
 
-    <!-- 🔹 NAVBAR -->
+    <!-- 🔹 MODERN STICKY NAVBAR -->
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow">
-            <div class="container-fluid d-flex align-items-center">
+        <nav class="navbar navbar-expand-lg hrms-navbar">
+            <div class="container-fluid px-lg-4">
 
-                <!-- LOGO -->
-                <a class="navbar-brand fw-bold text-primary"
-                       asp-controller="@(Context.Session.GetString("Admin") != null ? "Admin"
-                                                                          : Context.Session.GetInt32("EmployeeId") != null ? "Employee"
-                                                                          : "Home")"
-                       asp-action="@(Context.Session.GetString("Admin") != null ? "Dashboard"
-                                                                          : Context.Session.GetInt32("EmployeeId") != null ? "Dashboard"
-                                                                          : "Index")">
-
-                    <img src="~/images/logo.png" style="width:40px;" />
+                <!-- BRAND LOGO -->
+                <a class="navbar-brand hrms-brand"
+                   asp-controller="@(Context.Session.GetString("Admin") != null ? "Admin"
+                                      : Context.Session.GetInt32("EmployeeId") != null ? "Employee"
+                                      : "Home")"
+                   asp-action="@(Context.Session.GetString("Admin") != null ? "Dashboard"
+                                      : Context.Session.GetInt32("EmployeeId") != null ? "Dashboard"
+                                      : "Index")">
+                    <img src="~/images/logo.png" alt="HRMS Logo" style="height: 38px; width: auto; object-fit: contain;" />
+                    <span>HRMS<span class="hrms-brand-badge ms-2">Enterprise</span></span>
                 </a>
 
-                
+                <!-- MOBILE TOGGLER -->
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#hrmsNavbarContent" aria-controls="hrmsNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2 text-dark"></i>
+                </button>
 
-                <ul class="navbar-nav ms-3">
-                    <li class="nav-item">
-                        <a class="nav-link fw-semibold text-primary"
-                               asp-controller="Home"
-                               asp-action="About">
-                            About Us
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link fw-semibold text-primary"
-                               asp-controller="Home"
-                               asp-action="Contact">
-                            Contact Us
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link fw-semibold text-primary"
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                            Privacy
-                        </a>
-                    </li>
-                </ul>
+                <!-- NAV CONTENT -->
+                <div class="collapse navbar-collapse" id="hrmsNavbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                        <li class="nav-item">
+                            <a class="nav-link hrms-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link hrms-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "About" ? "active" : "")"
+                               asp-controller="Home" asp-action="About">
+                                <i class="bi bi-info-circle"></i> About Us
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link hrms-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Contact" ? "active" : "")"
+                               asp-controller="Home" asp-action="Contact">
+                                <i class="bi bi-envelope"></i> Contact Us
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link hrms-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Privacy" ? "active" : "")"
+                               asp-controller="Home" asp-action="Privacy">
+                                <i class="bi bi-shield-check"></i> Privacy
+                            </a>
+                        </li>
+                    </ul>
 
-                <!-- RIGHT SIDE -->
-                <div class="ms-auto">
+                    <!-- RIGHT ACTIONS -->
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                        @if (Context.Session.GetString("Admin") == null && Context.Session.GetInt32("EmployeeId") == null)
+                        {
+                            <a class="btn btn-hrms-outline btn-sm" asp-controller="Admin" asp-action="Login">
+                                <i class="bi bi-shield-lock"></i> HR Admin
+                            </a>
 
-                    @if (Context.Session.GetString("Admin") == null && Context.Session.GetInt32("EmployeeId") == null)
-                    {
-                        <a class="btn btn-outline-primary me-2" asp-controller="Admin" asp-action="Login">
-                            HR (Admin)
-                        </a>
-
-                        <a class="btn btn-primary" asp-controller="Employee" asp-action="Login">
-                            Employee
-                        </a>
-                    }
-                    else if (Context.Session.GetString("Admin") != null)
-                    {
-                        <span class="me-3 fw-semibold text-success">
-                            Welcome, @Context.Session.GetString("Admin")
-                        </span>
-
-                        <a class="btn btn-danger" asp-controller="Admin" asp-action="Logout">
-                            Logout
-                        </a>
-                    }
-                    else if (Context.Session.GetInt32("EmployeeId") != null)
-                    {
-                        <span class="me-3 fw-semibold text-primary">
-                            Welcome, @Context.Session.GetString("EmployeeName")
-                        </span>
-
-                        <a class="btn btn-danger" asp-controller="Employee" asp-action="Logout">
-                            Logout
-                        </a>
-                    }
-
+                            <a class="btn btn-hrms-primary btn-sm" asp-controller="Employee" asp-action="Login">
+                                <i class="bi bi-person-badge"></i> Employee Portal
+                            </a>
+                        }
+                        else if (Context.Session.GetString("Admin") != null)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-link text-decoration-none dropdown-toggle p-0 d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="hrms-user-pill">
+                                        <div class="hrms-avatar-sm bg-primary">
+                                            <i class="bi bi-shield-lock-fill"></i>
+                                        </div>
+                                        <div class="text-start pe-2">
+                                            <span class="d-block fw-bold text-dark" style="font-size: 0.85rem;">@Context.Session.GetString("Admin")</span>
+                                            <span class="d-block text-muted" style="font-size: 0.7rem;">HR Administrator</span>
+                                        </div>
+                                    </div>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                                    <li>
+                                        <a class="dropdown-item py-2" href="/Admin/Dashboard">
+                                            <i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="/Employee/Index">
+                                            <i class="bi bi-people me-2 text-primary"></i> Employee Directory
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item py-2 text-danger" asp-controller="Admin" asp-action="Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else if (Context.Session.GetInt32("EmployeeId") != null)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-link text-decoration-none dropdown-toggle p-0 d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <div class="hrms-user-pill" style="background: var(--hrms-success-light); border-color: rgba(16, 185, 129, 0.2);">
+                                        <div class="hrms-avatar-sm" style="background: var(--hrms-success);">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                        <div class="text-start pe-2">
+                                            <span class="d-block fw-bold text-dark" style="font-size: 0.85rem;">@Context.Session.GetString("EmployeeName")</span>
+                                            <span class="d-block text-muted" style="font-size: 0.7rem;">Employee</span>
+                                        </div>
+                                    </div>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                                    <li>
+                                        <a class="dropdown-item py-2" href="/Employee/Dashboard">
+                                            <i class="bi bi-speedometer2 me-2 text-success"></i> My Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="/Leave/MyLeaves">
+                                            <i class="bi bi-calendar-check me-2 text-success"></i> Leave Status
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="/Payroll/MyPayslips">
+                                            <i class="bi bi-cash-stack me-2 text-success"></i> My Payslips
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item py-2 text-danger" asp-controller="Employee" asp-action="Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                    </div>
                 </div>
 
             </div>
         </nav>
     </header>
 
-    <!-- 🔹 MAIN LAYOUT -->
-    <div class="d-flex">
+    <!-- 🔹 MAIN LAYOUT WRAPPER -->
+    <div class="d-flex flex-grow-1">
 
         <!-- SIDEBAR (ADMIN ONLY) -->
-        @if (Context.Session.GetString("Admin") != null
-                    && !Context.Request.Path.Value.Contains("/Admin/Login"))
+        @if (Context.Session.GetString("Admin") != null && !Context.Request.Path.Value.Contains("/Admin/Login"))
         {
-            @* <div class="sidebar style="background-color:#1e293b text-white p-3"> *@
-            <div class="sidebar text-white p-3" style="background-color:#1e293b;">
-
-                <h5 class="text-center mb-4">Admin Panel</h5>
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <span class="sidebar-header-badge admin">
+                        <i class="bi bi-shield-check"></i> HR Administration
+                    </span>
+                </div>
 
                 <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Admin/Dashboard") ? "active" : "")" href="/Admin/Dashboard">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    <div class="sidebar-nav-divider nav-divider">Workforce</div>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Admin/Dashboard">
-                            <i class="bi bi-speedometer2"></i> Dashboard
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Employee/") ? "active" : "")" href="/Employee/Index">
+                            <i class="bi bi-people"></i>
+                            <span>Employees</span>
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Employee/Index">
-                            <i class="bi bi-people"></i> Employees
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Department/") ? "active" : "")" href="/Department/Index">
+                            <i class="bi bi-building"></i>
+                            <span>Departments</span>
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Department/Index">
-                            <i class="bi bi-building"></i> Departments
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Leave/") ? "active" : "")" href="/Leave/Manage">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Leave Management</span>
                         </a>
                     </li>
 
-                   
+                    <li class="nav-item">
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Task/") ? "active" : "")" href="/Task/AddTask">
+                            <i class="bi bi-check2-square"></i>
+                            <span>Task Assignment</span>
+                        </a>
+                    </li>
+
+                    <div class="sidebar-nav-divider nav-divider">Finance & Payroll</div>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white d-flex justify-content-between align-items-center"
-                               data-bs-toggle="collapse"
-                               href="#reportsMenu">
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Payroll/") ? "active" : "")" href="/Payroll/Generate">
+                            <i class="bi bi-cash-stack"></i>
+                            <span>Payslip Generate</span>
+                        </a>
+                    </li>
+
+                    <div class="sidebar-nav-divider nav-divider">Analytics & Hiring</div>
+
+                    <li class="nav-item">
+                        <a class="nav-link d-flex justify-content-between align-items-center"
+                           data-bs-toggle="collapse"
+                           href="#reportsMenu"
+                           role="button">
                             <span>
-                                <i class="bi bi-bar-chart"></i> Show Reports
+                                <i class="bi bi-bar-chart-line"></i> Reports & KPI
                             </span>
-                            <span class="fs-5">⌵</span>
+                            <i class="bi bi-chevron-down" style="font-size: 0.8rem;"></i>
                         </a>
 
-                        <div class="collapse ps-3" id="reportsMenu">
-
-                            <a class="nav-link text-white" href="/Reports/AttendanceReport">
-                                Attendance Report
+                        <div class="collapse @(Context.Request.Path.Value.Contains("/Reports/") ? "show" : "")" id="reportsMenu">
+                            <a class="nav-link" href="/Reports/AttendanceReport">
+                                <i class="bi bi-clock-history"></i> Attendance Report
                             </a>
-
-                            <a class="nav-link text-white" data-bs-toggle="collapse" href="#performanceSubMenu">
-                                Performance Report
+                            <a class="nav-link" href="/Reports/IndividualPerformance">
+                                <i class="bi bi-person-check"></i> Individual Report
                             </a>
-
-                            <div class="collapse ps-3" id="performanceSubMenu">
-                                <a class="nav-link text-white" href="/Reports/IndividualPerformance">
-                                    Individual Report
-                                </a>
-                            </div>
-
-                            <a class="nav-link text-white" href="/Reports/ManageReports">
-                                All Reports
+                            <a class="nav-link" href="/Reports/ManageReports">
+                                <i class="bi bi-clipboard-data"></i> All Reports
                             </a>
-
                         </div>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Leave/Manage">
-                            <i class="bi bi-calendar-check"></i> Leave
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/Task/AddTask">
-                            <i class="bi bi-calendar-minus"></i> Task Assignment
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/Payroll/Generate">
-                            <i class="bi bi-currency-rupee"></i> Payslip Generate
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-
-                        <a class="nav-link text-white d-flex justify-content-between align-items-center"
-                               data-bs-toggle="collapse"
-                               href="#recruitmentMenu"
-                               role="button">
-
+                        <a class="nav-link d-flex justify-content-between align-items-center"
+                           data-bs-toggle="collapse"
+                           href="#recruitmentMenu"
+                           role="button">
                             <span>
-                                <i class="bi bi-people"></i> Recruitment Reports
+                                <i class="bi bi-briefcase"></i> Recruitment
                             </span>
-
-                            <span class="fs-5">⌵</span>
-
+                            <i class="bi bi-chevron-down" style="font-size: 0.8rem;"></i>
                         </a>
 
-                        <div class="collapse ps-3" id="recruitmentMenu">
-
-                            <a class="nav-link text-white" href="/Job/Index">
-                                Available Jobs
+                        <div class="collapse @(Context.Request.Path.Value.Contains("/Job/") || Context.Request.Path.Value.Contains("/Interview/") ? "show" : "")" id="recruitmentMenu">
+                            <a class="nav-link" href="/Job/Index">
+                                <i class="bi bi-list-task"></i> Available Jobs
                             </a>
-
-                            <a class="nav-link text-white" href="/Job/AppliedJob">
-                                Applied Jobs
+                            <a class="nav-link" href="/Job/AppliedJob">
+                                <i class="bi bi-file-earmark-person"></i> Applied Jobs
                             </a>
-
-                            <a class="nav-link text-white" href="/Interview/InterviewStatus">
-                                Submit Interview Feedback
+                            <a class="nav-link" href="/Interview/InterviewStatus">
+                                <i class="bi bi-chat-left-text"></i> Interview Feedback
                             </a>
-
                         </div>
-
                     </li>
+
+                    <div class="sidebar-nav-divider nav-divider">Collaboration</div>
+
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Holiday/HolidayList">
-                            <i class="bi bi-emoji-grin"></i> Holiday List
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Holiday/") ? "active" : "")" href="/Holiday/HolidayList">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>Holiday List</span>
                         </a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Meeting/Index">
-                            <i class="bi bi-headset"></i> Join Meeting
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Meeting/") ? "active" : "")" href="/Meeting/Index">
+                            <i class="bi bi-camera-video"></i>
+                            <span>Team Meetings</span>
                         </a>
                     </li>
                 </ul>
-            </div>
+            </aside>
         }
 
-
-        <!----------------------  This is for Employee SideBer Layout: Quick access ..//////////////////////////////////////////////*-->
-
-
-
-
+        <!-- SIDEBAR (EMPLOYEE ONLY) -->
         @if (Context.Session.GetInt32("EmployeeId") != null && !Context.Request.Path.StartsWithSegments("/Employee/Login"))
         {
-            @* <div class="sidebar style="background-color:#1e293b text-white p-3"> *@
-            <div class="sidebar text-white p-3" style="background-color:#1e293b;">
-
-                <h5 class="text-center mb-4">Employee Panel</h5>
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <span class="sidebar-header-badge employee">
+                        <i class="bi bi-person-check"></i> Employee Hub
+                    </span>
+                </div>
 
                 <ul class="nav flex-column">
-
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Employee/Dashboard">
-                            <i class="bi bi-speedometer2"></i> Employee DashBoard
-
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Employee/Dashboard") ? "active" : "")" href="/Employee/Dashboard">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>My Dashboard</span>
                         </a>
                     </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link text-white" href="/Leave/Apply">
-                            <i class="bi bi-calendar"></i> Apply Leave
-
-                        </a>
-                    </li>
+                    <div class="sidebar-nav-divider nav-divider">Leave & Time</div>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Leave/MyLeaves">
-                            <i class="bi bi-calendar"></i> View Leave Status
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Leave/Apply") ? "active" : "")" href="/Leave/Apply">
+                            <i class="bi bi-calendar-plus"></i>
+                            <span>Apply Leave</span>
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Payroll/MyPayslips">
-                            <i class="bi bi-credit-card"></i> My Payslips
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Leave/MyLeaves") ? "active" : "")" href="/Leave/MyLeaves">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Leave Status</span>
                         </a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Employee/MyAttendance">
-                            <i class="bi bi-people"></i> My Attendance
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Employee/MyAttendance") ? "active" : "")" href="/Employee/MyAttendance">
+                            <i class="bi bi-clock"></i>
+                            <span>My Attendance</span>
                         </a>
                     </li>
+
+                    <div class="sidebar-nav-divider nav-divider">Finance & Account</div>
+
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Employee/ChangePassword">
-                            <i class="bi bi-lock"></i> Change Password
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Payroll/MyPayslips") ? "active" : "")" href="/Payroll/MyPayslips">
+                            <i class="bi bi-file-earmark-spreadsheet"></i>
+                            <span>My Payslips</span>
                         </a>
                     </li>
+
                     <li class="nav-item">
-                        <a class="nav-link text-white" href="/Holiday/HolidayList">
-                            <i class="bi bi-emoji-grin"></i> Holiday List
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Holiday/") ? "active" : "")" href="/Holiday/HolidayList">
+                            <i class="bi bi-calendar-event"></i>
+                            <span>Holiday Calendar</span>
                         </a>
                     </li>
-                   
+
+                    <li class="nav-item">
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Employee/ChangePassword") ? "active" : "")" href="/Employee/ChangePassword">
+                            <i class="bi bi-key"></i>
+                            <span>Change Password</span>
+                        </a>
+                    </li>
                 </ul>
-            </div>
+            </aside>
         }
 
-
-
-        <!-- PAGE CONTENT -->
-        <div class="flex-grow-1 p-4">
+        <!-- PAGE CONTENT CONTAINER -->
+        <main class="flex-grow-1 p-3 p-lg-4" style="min-width: 0;">
             @RenderBody()
-        </div>
+        </main>
 
     </div>
 
-    <!-- 🔹 FOOTER -->
-    <footer class="border-top footer text-muted">
+    <!-- 🔹 MODERN ENTERPRISE FOOTER -->
+    <footer class="hrms-footer">
         <div class="container">
-            &copy; 2026 - HRMS -
-            <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4">
+
+                <!-- Company Info -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <img src="~/images/logo.png" alt="Logo" style="height: 32px; width: auto;" />
+                        <span class="text-white fw-bold fs-5">HRMS Enterprise</span>
+                    </div>
+                    <p class="small text-muted mb-3">
+                        Next-generation Human Resource Management System designed to empower organizations with intelligent workforce analytics, automated payroll, and seamless talent workflows.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="social-icon-btn"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-icon-btn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="social-icon-btn"><i class="bi bi-github"></i></a>
+                        <a href="#" class="social-icon-btn"><i class="bi bi-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Navigation -->
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h5>Navigation</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li><a asp-controller="Home" asp-action="About">About Us</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact">Contact Support</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Modules -->
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h5>Modules</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="/Employee/Index">Employee Management</a></li>
+                        <li><a href="/Leave/Manage">Attendance & Leave</a></li>
+                        <li><a href="/Payroll/Generate">Payroll & Payslips</a></li>
+                        <li><a href="/Reports/ManageReports">Analytics & Reports</a></li>
+                    </ul>
+                </div>
+
+                <!-- Portals & Security -->
+                <div class="col-lg-3 col-md-6">
+                    <h5>Access Portals</h5>
+                    <div class="d-grid gap-2 mb-3">
+                        <a asp-controller="Admin" asp-action="Login" class="btn btn-sm btn-outline-light rounded-pill text-start px-3 py-2">
+                            <i class="bi bi-shield-lock me-2"></i> HR Admin Portal
+                        </a>
+                        <a asp-controller="Employee" asp-action="Login" class="btn btn-sm btn-outline-light rounded-pill text-start px-3 py-2">
+                            <i class="bi bi-person-badge me-2"></i> Employee Self-Service
+                        </a>
+                    </div>
+                    <div class="small text-muted d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-check text-success fs-6"></i> 256-Bit SSL Encrypted Enterprise System
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="hrms-footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <div>
+                    &copy; @DateTime.Now.Year HRMS Enterprise Platform. All rights reserved.
+                </div>
+                <div class="d-flex gap-3">
+                    <a asp-controller="Home" asp-action="Privacy" class="mb-0">Privacy</a>
+                    <a asp-controller="Home" asp-action="Contact" class="mb-0">Support</a>
+                    <a asp-controller="Home" asp-action="About" class="mb-0">Terms</a>
+                </div>
+            </div>
         </div>
     </footer>
 

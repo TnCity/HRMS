@@ -1,80 +1,459 @@
-﻿
-
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Intelligent Workforce & HR Management Platform";
 }
 
-<!-- 🔹 IMAGE SLIDER -->
-<div id="homeCarousel" class="carousel slide mb-4" data-bs-ride="carousel" data-bs-interval="3000">
+<!-- 🔹 HERO SECTION -->
+<section class="hero-wrapper mb-5">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
 
-    <!-- Indicators -->
-    <div class="carousel-indicators">
-        <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0" class="active"></button>
-        <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="1"></button>
-        <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="2"></button>
-    </div>
+    <div class="row align-items-center position-relative g-4" style="z-index: 2;">
+        <div class="col-lg-6 mb-3 mb-lg-0">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                <span>Next-Gen Enterprise HRMS Platform</span>
+            </div>
 
-    <div class="carousel-inner rounded shadow">
+            <h1 class="display-5 fw-extrabold text-white mb-3" style="line-height: 1.18;">
+                Transform Your Workforce with <span class="text-gradient-accent">Intelligent HR</span>
+            </h1>
 
-        <!-- Slide 1 -->
-        <div class="carousel-item active">
-            <img src="~/images/S1.png" class="d-block w-100" style="height:500px; object-fit:cover; object-position:30% 15%;">
+            <p class="lead text-light opacity-90 mb-4 pe-lg-3" style="font-size: 1.05rem; line-height: 1.6;">
+                Streamline employee lifecycle management, automate attendance and leave approvals, execute instant payroll, and leverage real-time analytics — all from a single unified hub.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a asp-controller="Admin" asp-action="Login" class="btn btn-hrms-primary px-4 py-3 small">
+                    <i class="bi bi-shield-lock-fill"></i> HR Admin Portal
+                </a>
+                <a asp-controller="Employee" asp-action="Login" class="btn btn-hrms-glass px-4 py-3 small">
+                    <i class="bi bi-person-badge-fill"></i> Employee Self-Service
+                </a>
+                <a href="#features-section" class="btn btn-outline-light rounded-pill px-4 py-3 small">
+                    <i class="bi bi-arrow-down-circle"></i> Explore Modules
+                </a>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 text-white-50 small">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span class="text-white">Role-Based Security</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span class="text-white">QR & Biometrics</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span class="text-white">Instant Payslips</span>
+                </div>
+            </div>
         </div>
 
-            <!-- Slide 2 -->
-            <div class="carousel-item">
-            <img src="~/images/SliderImg2.png" class="d-block w-100" style="height:500px; object-fit:cover;object-position:30% 15%;">
-                    
+        <div class="col-lg-6">
+            <!-- 🔹 HERO SHOWCASE WINDOW & CAROUSEL -->
+            <div class="hero-showcase-window">
+                <div class="hero-showcase-bar">
+                    <div class="window-dots">
+                        <span class="window-dot red"></span>
+                        <span class="window-dot yellow"></span>
+                        <span class="window-dot green"></span>
+                    </div>
+                    <span class="small text-light opacity-75 fw-semibold font-monospace" style="font-size: 0.78rem;">
+                        <i class="bi bi-display me-1 text-primary"></i> HRMS Platform Preview
+                    </span>
+                    <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.68rem;">Live Showcase</span>
                 </div>
 
-                <!-- Slide 3 -->
-                <div class="carousel-item">
-            <img src="~/images/SliderImg3.png" class="d-block w-100" style="height:500px; object-fit:cover;object-position:30% 15%;">
-                        
+                <div id="homeHeroCarousel" class="carousel slide hrms-carousel" data-bs-ride="carousel" data-bs-interval="3500">
+                    <div class="carousel-indicators mb-2">
+                        <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="0" class="active"></button>
+                        <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="1"></button>
+                        <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="2"></button>
+                        <button type="button" data-bs-target="#homeHeroCarousel" data-bs-slide-to="3"></button>
                     </div>
 
-                </div>
+                    <div class="carousel-inner">
+                        <!-- Slide 1 -->
+                        <div class="carousel-item active">
+                            <img src="~/images/SliderImg1.png" alt="HR Workforce Management" />
+                        </div>
 
-                <!-- Controls -->
-                <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon"></span>
-                </button>
+                        <!-- Slide 2 -->
+                        <div class="carousel-item">
+                            <img src="~/images/SliderImg2.png" alt="Time and Attendance Management" />
+                        </div>
 
-                <button class="carousel-control-next" type="button" data-bs-target="#homeCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon"></span>
-                </button>
+                        <!-- Slide 3 -->
+                        <div class="carousel-item">
+                            <img src="~/images/SliderImg3.png" alt="Payroll Processing and Compliance" />
+                        </div>
 
-            </div>
-
-            <!-- 🔹 FEATURES -->
-            <div class="container mt-5">
-                <div class="text-center mb-4">
-                    <h2 class="fw-bold">Our Features</h2>
-                    <p class="text-muted">Everything you need to manage your workforce efficiently</p>
-                </div>
-
-                <div class="row text-center">
-
-                    <div class="col-md-4 mb-4">
-                        <div class="card p-4 shadow-sm h-100">
-                            <h5>📅 Attendance</h5>
-                            <p>Track daily employee attendance with accuracy and automation.</p>
+                        <!-- Slide 4 -->
+                        <div class="carousel-item">
+                            <img src="~/images/S1.png" alt="HR Analytics Dashboard" />
                         </div>
                     </div>
 
-                    <div class="col-md-4 mb-4">
-                        <div class="card p-4 shadow-sm h-100">
-                            <h5>📝 Leave Management</h5>
-                            <p>Easy leave application and approval workflow system.</p>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4 mb-4">
-                        <div class="card p-4 shadow-sm h-100">
-                            <h5>💰 Payroll</h5>
-                            <p>Generate payslips and manage salary processing efficiently.</p>
-                        </div>
-                    </div>
-
+                    <button class="carousel-control-prev" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" style="width: 1.5rem; height: 1.5rem;"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#homeHeroCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" style="width: 1.5rem; height: 1.5rem;"></span>
+                    </button>
                 </div>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- 🔹 STATS COUNTER BAR -->
+<div class="container mb-5">
+    <div class="stats-bar-card">
+        <div class="row g-3">
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-item">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">1,500+</div>
+                        <div class="stat-label">Active Employees</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-item border-start-lg">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">99.9%</div>
+                        <div class="stat-label">Payroll Accuracy</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-item border-start-lg">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">25,000+</div>
+                        <div class="stat-label">Leaves Processed</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-sm-6">
+                <div class="stat-item border-start-lg">
+                    <div class="stat-icon bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-shield-fill-check"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Cloud & Secure</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 QUICK ACCESS PORTAL HUB -->
+<div class="container mb-5">
+    <div class="row g-4">
+        <!-- Employee Quick Access -->
+        <div class="col-md-6">
+            <div class="portal-card h-100">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box success mb-0">
+                            <i class="bi bi-person-workspace"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-bold">Employee Hub</span>
+                    </div>
+                    <h4 class="fw-bold mb-2">Employee Self-Service</h4>
+                    <p class="text-muted mb-4">Access your personal attendance, apply for time off, inspect itemized payslips, and check company holidays.</p>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-clock-history text-success me-1"></i> Attendance Log
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-file-earmark-pdf text-danger me-1"></i> My Payslips
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-calendar-plus text-primary me-1"></i> Apply Leave
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-calendar2-event text-warning me-1"></i> Holidays
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a asp-controller="Employee" asp-action="Login" class="btn btn-hrms-secondary w-100">
+                    <span>Access Employee Portal</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- HR Admin Quick Access -->
+        <div class="col-md-6">
+            <div class="portal-card h-100">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="feature-icon-box primary mb-0">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold">Management Hub</span>
+                    </div>
+                    <h4 class="fw-bold mb-2">HR Administration</h4>
+                    <p class="text-muted mb-4">Manage workforce directories, approve pending leaves, run monthly payroll cycles, and generate comprehensive compliance reports.</p>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-people-fill text-primary me-1"></i> Staff Directory
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-cash-stack text-success me-1"></i> Generate Payroll
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-check2-circle text-info me-1"></i> Leave Approvals
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 rounded-3 bg-light text-center small fw-semibold">
+                                <i class="bi bi-graph-up text-purple me-1"></i> KPI Reports
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <a asp-controller="Admin" asp-action="Login" class="btn btn-hrms-primary w-100">
+                    <span>Access HR Admin Portal</span>
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 ENTERPRISE FEATURE SUITE -->
+<div class="container py-5" id="features-section">
+    <div class="text-center mb-5">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold text-uppercase letter-spacing-1 mb-2">
+            Comprehensive Capabilities
+        </span>
+        <h2 class="display-6 fw-bold">Enterprise-Grade HR Modules</h2>
+        <p class="text-muted mx-auto" style="max-width: 650px;">
+            A complete suite of modular tools engineered to handle every stage of employee lifecycle and operational efficiency.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Module 1: Employee Directory -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Employee Directory</h5>
+                <p class="text-muted small mb-0">Centralized profile repository with job titles, departments, contact data, and document records.</p>
+            </div>
+        </div>
+
+        <!-- Module 2: Smart Attendance & QR -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box success">
+                    <i class="bi bi-qr-code-scan"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Smart Attendance & QR</h5>
+                <p class="text-muted small mb-0">Instant QR-code scanning, biometric synchronization, clock-in tracking, and overtime calculation.</p>
+            </div>
+        </div>
+
+        <!-- Module 3: Leave Management -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box warning">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Leave Workflow</h5>
+                <p class="text-muted small mb-0">Automated leave requests, multi-level approvals, quota tracking, and real-time status alerts.</p>
+            </div>
+        </div>
+
+        <!-- Module 4: Payroll & Payslips -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box rose">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Payroll & Payslips</h5>
+                <p class="text-muted small mb-0">One-click salary structure computation, tax deductions, bonuses, and downloadable PDF payslips.</p>
+            </div>
+        </div>
+
+        <!-- Module 5: Analytics & Reports -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box purple">
+                    <i class="bi bi-bar-chart-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Analytics & KPI Reports</h5>
+                <p class="text-muted small mb-0">Real-time attendance logs, department performance insights, and custom data exports.</p>
+            </div>
+        </div>
+
+        <!-- Module 6: Recruitment & Hiring -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box info">
+                    <i class="bi bi-briefcase-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Recruitment Hub</h5>
+                <p class="text-muted small mb-0">Publish job openings, track candidate resumes, schedule interviews, and capture scorecards.</p>
+            </div>
+        </div>
+
+        <!-- Module 7: Team Collaboration & Meetings -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box secondary">
+                    <i class="bi bi-camera-video-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Team Meetings & Video</h5>
+                <p class="text-muted small mb-0">Integrated Zoom & WebRTC video conferences for remote sync-ups, 1-on-1s, and department calls.</p>
+            </div>
+        </div>
+
+        <!-- Module 8: AI & Automation -->
+        <div class="col-lg-3 col-md-6">
+            <div class="hrms-card feature-card p-4 h-100 hover-lift">
+                <div class="feature-icon-box primary">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h5 class="fw-bold mb-2">AI-Powered Insights</h5>
+                <p class="text-muted small mb-0">Smart resume parsing, predictive turnover analysis, and automated notification triggers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 PLATFORM ADVANTAGES BENTO SECTION -->
+<div class="container py-5">
+    <div class="card border-0 rounded-4 p-4 p-lg-5" style="background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%); color: #ffffff;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill mb-3">Enterprise Advantage</span>
+                <h2 class="fw-bold mb-3">Engineered for Scalability, Security, & Speed</h2>
+                <p class="text-light opacity-80 mb-4">
+                    Built with modern .NET technology stack and responsive design to ensure your organization operates with zero friction.
+                </p>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-2 rounded-circle bg-primary text-white">
+                            <i class="bi bi-shield-check fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Enterprise Security & Permissions</h6>
+                            <small class="text-light opacity-75">Strict role-based access control protecting sensitive personnel records.</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-2 rounded-circle bg-success text-white">
+                            <i class="bi bi-phone fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Omnichannel Responsiveness</h6>
+                            <small class="text-light opacity-75">Seamless experience across smartphones, tablets, and desktop workstations.</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-2 rounded-circle bg-info text-white">
+                            <i class="bi bi-translate fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Multi-Language Localization</h6>
+                            <small class="text-light opacity-75">Native support for localized UI strings to support diverse workforces.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100 hover-lift">
+                            <i class="bi bi-lightning-charge-fill text-warning fs-1 mb-2 d-block"></i>
+                            <h5 class="fw-bold text-white mb-2">Instant Operations</h5>
+                            <p class="small text-light opacity-75 mb-0">Automated payroll, approval triggers, and real-time report generation within seconds.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100 hover-lift">
+                            <i class="bi bi-graph-up-arrow text-success fs-1 mb-2 d-block"></i>
+                            <h5 class="fw-bold text-white mb-2">Data-Driven HR</h5>
+                            <p class="small text-light opacity-75 mb-0">Transform raw attendance and performance logs into actionable executive dashboards.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100 hover-lift">
+                            <i class="bi bi-lock-fill text-info fs-1 mb-2 d-block"></i>
+                            <h5 class="fw-bold text-white mb-2">Compliance Ready</h5>
+                            <p class="small text-light opacity-75 mb-0">Built-in audit trails, statutory deduction formulas, and document archiving.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 h-100 hover-lift">
+                            <i class="bi bi-headset text-primary fs-1 mb-2 d-block"></i>
+                            <h5 class="fw-bold text-white mb-2">24/7 Portal Access</h5>
+                            <p class="small text-light opacity-75 mb-0">Employees and managers can submit requests and check statuses at any time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 CALL TO ACTION (CTA) -->
+<div class="container py-4 mb-5">
+    <div class="card border-0 rounded-4 p-5 text-center position-relative overflow-hidden" style="background: var(--hrms-primary-gradient); color: #ffffff;">
+        <div class="position-relative" style="z-index: 2;">
+            <h2 class="display-6 fw-bold mb-3">Ready to Modernize Your HR Management?</h2>
+            <p class="lead opacity-90 mb-4 mx-auto" style="max-width: 600px;">
+                Log into your HR Administrator console or Employee Self-Service hub to experience the platform now.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a asp-controller="Admin" asp-action="Login" class="btn btn-light rounded-pill px-4 py-3 fw-bold text-primary shadow">
+                    <i class="bi bi-shield-lock-fill me-2"></i> HR Administrator Login
+                </a>
+                <a asp-controller="Employee" asp-action="Login" class="btn btn-outline-light rounded-pill px-4 py-3 fw-bold">
+                    <i class="bi bi-person-badge-fill me-2"></i> Employee Sign-In
+                </a>
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-hrms-glass px-4 py-3">
+                    <i class="bi bi-envelope-fill me-2"></i> Contact Support
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

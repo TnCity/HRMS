@@ -1,62 +1,154 @@
-﻿@{
+@{
     ViewData["Title"] = "Privacy Policy";
 }
 
-<div class="container mt-4">
+<div class="container py-4 mb-5">
 
-    <h2 class="mb-4">Privacy Policy</h2>
+    <!-- 🔹 HERO SECTION -->
+    <div class="hero-wrapper text-center mb-5" style="padding: 3rem 1.5rem;">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="position-relative" style="z-index: 2;">
+            <span class="hero-badge">
+                <i class="bi bi-shield-lock-fill me-1"></i> Data Privacy & Security
+            </span>
+            <h1 class="display-5 fw-extrabold text-white mb-2">
+                Privacy Policy
+            </h1>
+            <p class="lead text-light opacity-90 mx-auto mb-0" style="max-width: 650px;">
+                Learn how HRMS Enterprise safeguards your personal, organizational, and payroll information with rigorous enterprise standards.
+            </p>
+        </div>
+    </div>
 
-    <p>
-        At HRMS (Human Resource Management System), we value your privacy and are committed
-        to protecting your personal information. This Privacy Policy explains how we collect,
-        use, and safeguard your data within our system.
-    </p>
+    <!-- 🔹 COMPLIANCE ALERT CALLOUT -->
+    <div class="card border-0 rounded-4 p-4 mb-4" style="background: var(--hrms-primary-light); border-left: 5px solid var(--hrms-primary) !important;">
+        <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-shield-check fs-2 text-primary"></i>
+            <div>
+                <h5 class="fw-bold text-primary mb-1">Enterprise Data Governance & Compliance</h5>
+                <p class="small text-muted mb-0">
+                    At HRMS Enterprise, privacy is engineered into our system architecture. We prioritize complete confidentiality, encryption at rest and in transit, and role-based data visibility for every employee and administrator.
+                </p>
+            </div>
+        </div>
+    </div>
 
-    <hr />
+    <!-- 🔹 POLICY SECTIONS GRID -->
+    <div class="row g-4 mb-5">
 
-    <h4>1. Information We Collect</h4>
-    <p>
-        We collect employee-related information such as name, email address, phone number,
-        department, designation, salary, and attendance details to manage HR operations effectively.
-    </p>
+        <!-- 1. Information Collection -->
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box primary mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                        <i class="bi bi-database-fill-lock"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">1. Information We Collect</h5>
+                </div>
+                <p class="text-muted small mb-3">
+                    To deliver comprehensive HR operations, the system securely stores organizational data:
+                </p>
+                <ul class="text-muted small mb-0 ps-3">
+                    <li class="mb-1"><strong>Personnel Records:</strong> Full name, official email, contact phone, department, designation, and join dates.</li>
+                    <li class="mb-1"><strong>Attendance & Leave:</strong> Clock-in/out timestamps, QR scan logs, leave requests, and approval histories.</li>
+                    <li class="mb-1"><strong>Payroll & Compensation:</strong> Basic salary, allowances, statutory deductions, tax withholdings, and itemized payslips.</li>
+                </ul>
+            </div>
+        </div>
 
-    <h4>2. How We Use Your Information</h4>
-    <p>
-        The collected data is used for:
-    </p>
-    <ul>
-        <li>Managing employee records</li>
-        <li>Tracking attendance and performance</li>
-        <li>Processing leave requests</li>
-        <li>Internal reporting and HR operations</li>
-    </ul>
+        <!-- 2. How We Use Information -->
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box success mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                        <i class="bi bi-gear-wide-connected"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">2. How We Use Your Data</h5>
+                </div>
+                <p class="text-muted small mb-3">
+                    Data collected within HRMS is strictly utilized for authorized business workflows:
+                </p>
+                <ul class="text-muted small mb-0 ps-3">
+                    <li class="mb-1">Maintaining accurate real-time employee directories and organizational structures.</li>
+                    <li class="mb-1">Automating monthly payroll generation, salary disbursement calculations, and payslip downloads.</li>
+                    <li class="mb-1">Processing time-off applications, leave balance tracking, and attendance reports.</li>
+                    <li class="mb-1">Generating management analytics, compliance summaries, and audit logs.</li>
+                </ul>
+            </div>
+        </div>
 
-    <h4>3. Data Security</h4>
-    <p>
-        We implement appropriate security measures to protect your data from unauthorized access,
-        alteration, or disclosure. Only authorized personnel (HR/Admin) have access to sensitive information.
-    </p>
+        <!-- 3. Data Protection & Security -->
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box warning mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                        <i class="bi bi-shield-shaded"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">3. Data Security & Encryption</h5>
+                </div>
+                <p class="text-muted small mb-0">
+                    We employ modern encryption protocols (HTTPS/TLS) to secure data during transit. Access to sensitive administrative actions, employee salary details, and personal data is restricted using granular Role-Based Access Control (RBAC). Only verified HR administrators and designated managers can view sensitive records.
+                </p>
+            </div>
+        </div>
 
-    <h4>4. Data Sharing</h4>
-    <p>
-        We do not share employee data with third parties except when required by law or for
-        organizational purposes.
-    </p>
+        <!-- 4. Third-Party Sharing Restrictions -->
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box rose mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                        <i class="bi bi-slash-circle-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">4. Zero Third-Party Sharing</h5>
+                </div>
+                <p class="text-muted small mb-0">
+                    We do not sell, rent, monetize, or disclose employee data to external third parties. Information is stored strictly for your organization's internal workforce operations, and is only accessed by external entities when mandated by regulatory or legal requirements.
+                </p>
+            </div>
+        </div>
 
-    <h4>5. User Responsibility</h4>
-    <p>
-        Employees are responsible for maintaining the confidentiality of their login credentials
-        and should not share their passwords with others.
-    </p>
+        <!-- 5. User Responsibilities -->
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box info mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                        <i class="bi bi-key-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">5. Credential & Account Security</h5>
+                </div>
+                <p class="text-muted small mb-0">
+                    Every user (HR Administrator and Employee) is responsible for maintaining the confidentiality of their login credentials. We strongly advise updating passwords periodically and logging out when accessing the portal from shared or public computers.
+                </p>
+            </div>
+        </div>
 
-    <h4>6. Updates to Policy</h4>
-    <p>
-        This Privacy Policy may be updated from time to time. Any changes will be reflected on this page.
-    </p>
+        <!-- 6. Policy Updates & Support -->
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box purple mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                        <i class="bi bi-patch-question-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">6. Policy Inquiries & Updates</h5>
+                </div>
+                <p class="text-muted small mb-3">
+                    This Privacy Policy may be updated periodically to reflect software enhancements or regulatory standards. If you have questions regarding data privacy, please contact:
+                </p>
+                <div class="d-flex align-items-center gap-2 small fw-semibold text-primary">
+                    <i class="bi bi-envelope-at-fill"></i>
+                    <span>support@hrms.com</span>
+                </div>
+            </div>
+        </div>
 
-    <h4>7. Contact Us</h4>
-    <p>
-        If you have any questions regarding this Privacy Policy, please contact your HR department.
-    </p>
+    </div>
+
+    <!-- 🔹 FOOTER CALLOUT -->
+    <div class="text-center">
+        <p class="small text-muted mb-0">
+            Last Updated: @DateTime.Now.ToString("MMMM yyyy") &bull; HRMS Enterprise Platform &bull; All Rights Reserved.
+        </p>
+    </div>
 
 </div>

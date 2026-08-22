@@ -1,97 +1,180 @@
-﻿@{
+@{
     ViewData["Title"] = "About Us";
 }
 
-<div class="container mt-5">
+<div class="container py-4 mb-5">
 
-    <!-- 🔹 HEADER -->
-    <div class="text-center mb-5">
-        <h2 class="text-primary fw-bold">About Our HRMS</h2>
-        <p class="text-muted">
-            Simplifying Human Resource Management with smart and efficient solutions.
-        </p>
-    </div>
-
-    <!-- 🔹 COMPANY INTRO -->
-    <div class="row align-items-center mb-5">
-        <div class="col-md-4">
-            <img src="~/images/logo.png" class="img-fluid rounded shadow" alt="HRMS Logo">
-            </div>
-            <div class="col-md-6">
-                <h4>Who We Are</h4>
-                <p>
-                    Our Human Resource Management System (HRMS) is designed to streamline
-                    and automate core HR processes such as employee management, attendance tracking,
-                    leave handling, payroll, and reporting.
-                </p>
-
-                <p>
-                    We aim to reduce manual effort, improve accuracy, and provide a seamless
-                    experience for both administrators and employees.
-                </p>
-            </div>
-        </div>
-
-        <!-- 🔹 FEATURES -->
-        <div class="mb-5">
-            <h4 class="text-center mb-4">Key Features</h4>
-
-            <div class="row text-center">
-
-                <div class="col-md-4 mb-3">
-                    <div class="card p-4 shadow-sm">
-                        <h5>📅 Attendance Management</h5>
-                        <p>Track employee attendance with automation and accuracy.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <div class="card p-4 shadow-sm">
-                        <h5>📝 Leave Management</h5>
-                        <p>Easy leave application and approval workflow.</p>
-                    </div>
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <div class="card p-4 shadow-sm">
-                        <h5>💰 Payroll System</h5>
-                        <p>Generate payslips and manage salaries efficiently.</p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- 🔹 MISSION & VISION -->
-        <div class="row text-center mb-5">
-
-            <div class="col-md-6">
-                <div class="card p-4 shadow-sm">
-                    <h5>🎯 Our Mission</h5>
-                    <p>
-                        To provide a reliable and scalable HR solution that enhances productivity,
-                        transparency, and employee satisfaction.
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="card p-4 shadow-sm">
-                    <h5>🚀 Our Vision</h5>
-                    <p>
-                        To become a leading HR technology platform empowering organizations
-                        to manage their workforce efficiently.
-                    </p>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- 🔹 FOOTER TEXT -->
-        <div class="text-center">
-            <p class="text-muted">
-                © 2026 HRMS. All rights reserved.
+    <!-- 🔹 HERO SECTION -->
+    <div class="hero-wrapper text-center mb-5" style="padding: 3.5rem 1.5rem;">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="position-relative" style="z-index: 2;">
+            <span class="hero-badge">
+                <i class="bi bi-info-circle-fill me-1"></i> About HRMS Enterprise
+            </span>
+            <h1 class="display-5 fw-extrabold text-white mb-3">
+                Empowering People, <span class="text-gradient-accent">Simplifying HR</span>
+            </h1>
+            <p class="lead text-light opacity-90 mx-auto mb-0" style="max-width: 700px;">
+                We build reliable, scalable, and intuitive human resource technologies that help organizations automate routine administrative work and focus on developing talent.
             </p>
         </div>
-
     </div>
+
+    <!-- 🔹 WHO WE ARE -->
+    <div class="row align-items-center g-5 mb-5">
+        <div class="col-lg-5 text-center">
+            <div class="p-4 rounded-4 bg-white shadow-lg border border-light position-relative">
+                <img src="~/images/logo.png" class="img-fluid mb-3" style="max-height: 180px;" alt="HRMS Logo">
+                <h4 class="fw-bold text-primary mb-1">HRMS Enterprise</h4>
+                <p class="text-muted small mb-3">Workforce Intelligence & Automation</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">.NET 9</span>
+                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Cloud Ready</span>
+                    <span class="badge bg-info-subtle text-info px-3 py-2 rounded-pill">Enterprise Secure</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold text-uppercase mb-2">Our Story</span>
+            <h2 class="fw-bold mb-3">Modern Solutions for Dynamic Workforces</h2>
+            <p class="text-muted mb-3" style="font-size: 1.05rem;">
+                Traditional HR processes often suffer from manual errors, fragmented spreadsheets, delayed leave approvals, and disconnected payroll systems. Our Human Resource Management System (HRMS) was engineered from the ground up to solve these pain points.
+            </p>
+            <p class="text-muted mb-4" style="font-size: 1.05rem;">
+                By combining automated attendance tracking, instant payslip generation, multi-tier leave approval pipelines, candidate recruitment tools, and video collaboration in one unified interface, we enable HR leaders and employees to collaborate seamlessly.
+            </p>
+
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light">
+                        <div class="feature-icon-box primary mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">High Efficiency</h6>
+                            <small class="text-muted">Over 80% reduction in manual paperwork</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light">
+                        <div class="feature-icon-box success mb-0" style="width:44px; height:44px; font-size:1.2rem;">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">Total Compliance</h6>
+                            <small class="text-muted">Accurate payroll & statutory formulas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 MISSION & VISION -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-primary border-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box primary mb-0">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">Our Mission</h4>
+                        <span class="text-muted small">What drives us every single day</span>
+                    </div>
+                </div>
+                <p class="text-muted mb-0">
+                    To deliver a reliable, secure, and user-friendly human resource management platform that boosts workforce productivity, eliminates operational bottlenecks, and empowers every employee with transparent self-service capabilities.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card hrms-card p-4 h-100 border-start border-success border-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="feature-icon-box success mb-0">
+                        <i class="bi bi-rocket-takeoff"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">Our Vision</h4>
+                        <span class="text-muted small">Where we are taking workforce tech</span>
+                    </div>
+                </div>
+                <p class="text-muted mb-0">
+                    To become the standard in workforce intelligence and HR automation, empowering modern organizations of all scales to seamlessly manage their people, culture, and compliance on any device, anywhere in the world.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 CORE VALUES -->
+    <div class="mb-5">
+        <div class="text-center mb-5">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold text-uppercase mb-2">Our Foundation</span>
+            <h2 class="fw-bold">Core Principles We Live By</h2>
+            <p class="text-muted">The core values shaping every feature in our HRMS application.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="hrms-card p-4 h-100 text-center hover-lift">
+                    <div class="feature-icon-box primary mx-auto">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Security First</h5>
+                    <p class="text-muted small mb-0">We treat personnel, financial, and attendance data with bank-grade encryption and access controls.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="hrms-card p-4 h-100 text-center hover-lift">
+                    <div class="feature-icon-box success mx-auto">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">People Centric</h5>
+                    <p class="text-muted small mb-0">Designed with intuitive interfaces that make daily tasks easy and pleasant for both employees and HR leaders.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="hrms-card p-4 h-100 text-center hover-lift">
+                    <div class="feature-icon-box warning mx-auto">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Speed & Automation</h5>
+                    <p class="text-muted small mb-0">Instant payroll calculation, automated leave workflows, and fast real-time notifications.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="hrms-card p-4 h-100 text-center hover-lift">
+                    <div class="feature-icon-box purple mx-auto">
+                        <i class="bi bi-diagram-3-fill"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Scalable Architecture</h5>
+                    <p class="text-muted small mb-0">Built on modern .NET technology ready to scale from agile startups to large multi-department enterprises.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 CTA -->
+    <div class="card border-0 rounded-4 p-4 p-lg-5 text-center bg-gradient-dark text-white">
+        <h3 class="fw-bold mb-2">Have questions about our HRMS?</h3>
+        <p class="text-light opacity-80 mb-4 mx-auto" style="max-width: 550px;">
+            Our support and development teams are available to assist you with inquiries, feature feedback, and account setup.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-controller="Home" asp-action="Contact" class="btn btn-hrms-primary px-4 py-2">
+                <i class="bi bi-envelope me-2"></i> Contact Us
+            </a>
+            <a asp-controller="Home" asp-action="Privacy" class="btn btn-outline-light rounded-pill px-4 py-2">
+                <i class="bi bi-shield-check me-2"></i> Privacy Policy
+            </a>
+        </div>
+    </div>
+
+</div>

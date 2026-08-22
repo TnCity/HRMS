@@ -1,86 +1,3 @@
-﻿@* @model HRMS.Entities.ContactMessage
-
-@{
-    ViewData["Title"] = "Contact Us";
-}
-
-<div class="container mt-5">
-
-    <!-- Success Message -->
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success text-center">
-            @TempData["Success"]
-        </div>
-    }
-
-    <!-- HEADER -->
-    <div class="text-center mb-5">
-        <h2 class="fw-bold text-primary">Contact Us</h2>
-        <p class="text-muted">We’d love to hear from you.</p>
-    </div>
-
-    <div class="row">
-
-        <!-- FORM -->
-        <div class="col-md-6">
-            <div class="card p-4 shadow-sm">
-
-                <form asp-action="Contact" method="post">
-
-                    <div class="mb-3">
-                        <label>Name</label>
-                        <input asp-for="Name" class="form-control" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label>Email</label>
-                        <input asp-for="Email" class="form-control" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label>Message</label>
-                        <textarea asp-for="Message" class="form-control"></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">
-                        Send Message
-                    </button>
-
-                </form>
-
-            </div>
-        </div>
-
-        <!-- INFO -->
-        <div class="col-md-6">
-            <div class="card p-4 shadow-sm h-100">
-
-                <h5>Contact Info</h5>
-
-                <p><strong>📍 Address:</strong> Kolkata, India</p>
-                <p><strong>📞 Phone:</strong> +91 1234567890</p>
-                <p><strong>📧 Email:</strong> support@hrms.com</p>
-
-            </div>
-        </div>
-
-    </div>
-
-</div> *@
-
-
-
-
-
-
-
-
-@*
-  ======================================  Apply Multi Language==========================================
-*@
-
-
 @using Microsoft.Extensions.Localization
 @using HRMS.web
 @inject IStringLocalizer<SharedResource> Localizer
@@ -89,146 +6,189 @@
     ViewData["Title"] = Localizer["ContactUs"];
 }
 
-<div class="container mt-5">
+<div class="container py-4 mb-5">
 
-    <!-- HEADER -->
-    <div class="text-center mb-5">
-
-        <h2 class="fw-bold text-primary">
-            @Localizer["ContactUs"]
-        </h2>
-
-        <p class="text-muted">
-            @Localizer["ContactSubtitle"]
-        </p>
-
+    <!-- 🔹 HERO SECTION -->
+    <div class="hero-wrapper text-center mb-5" style="padding: 3rem 1.5rem;">
+        <div class="hero-glow-1"></div>
+        <div class="hero-glow-2"></div>
+        <div class="position-relative" style="z-index: 2;">
+            <span class="hero-badge">
+                <i class="bi bi-chat-dots-fill me-1"></i> Get In Touch
+            </span>
+            <h1 class="display-5 fw-extrabold text-white mb-2">
+                @Localizer["ContactUs"]
+            </h1>
+            <p class="lead text-light opacity-90 mx-auto mb-0" style="max-width: 600px;">
+                @Localizer["ContactSubtitle"]
+            </p>
+        </div>
     </div>
 
-    <div class="row">
+    <!-- Success Message Alert -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-3 p-3 rounded-4 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill fs-4 text-success"></i>
+            <div>
+                <strong class="d-block">Message Delivered!</strong>
+                <span>@TempData["Success"]</span>
+            </div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
-        <!-- CONTACT FORM -->
-        <div class="col-md-6">
+    <div class="row g-4 mb-5">
 
-            <div class="card p-4 shadow-sm">
-
-                <h5 class="mb-3">
-                    @Localizer["SendMessage"]
-                </h5>
+        <!-- 🔹 CONTACT FORM CARD -->
+        <div class="col-lg-7">
+            <div class="card hrms-card p-4 p-md-5 h-100">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="feature-icon-box primary mb-0" style="width:48px; height:48px; font-size:1.3rem;">
+                        <i class="bi bi-envelope-paper-fill"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">@Localizer["SendMessage"]</h4>
+                        <small class="text-muted">Fill out the form below and our team will get back within 24 hours.</small>
+                    </div>
+                </div>
 
                 <form method="post" asp-action="Contact">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-muted">
+                                @Localizer["Name"] <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                                <input type="text"
+                                       name="Name"
+                                       class="form-control border-start-0 ps-0"
+                                       placeholder="Your Full Name"
+                                       required />
+                            </div>
+                        </div>
 
-                    <div class="mb-3">
-
-                        <label>
-                            @Localizer["Name"] *
-                        </label>
-
-                        <input type="text"
-                               name="Name"
-                               class="form-control"
-                               required />
-
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-muted">
+                                @Localizer["Email"] <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                                <input type="email"
+                                       name="Email"
+                                       class="form-control border-start-0 ps-0"
+                                       placeholder="name@company.com"
+                                       required />
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-
-                        <label>
-                            @Localizer["Email"] *
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small text-muted">
+                            @Localizer["Message"] <span class="text-danger">*</span>
                         </label>
-
-                        <input type="email"
-                               name="Email"
-                               class="form-control"
-                               required />
-
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label>
-                            @Localizer["Message"] *
-                        </label>
-
                         <textarea name="Message"
-                              class="form-control"
-                              rows="4"
-                                  required>
-                        </textarea>
-
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="How can our HR & support team help you today?"
+                                  required></textarea>
                     </div>
 
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-
+                    <button type="submit" class="btn btn-hrms-primary w-100 py-3">
+                        <i class="bi bi-send-fill me-2"></i>
                         @Localizer["SendMessage"]
-
                     </button>
-
                 </form>
-
             </div>
-
         </div>
 
-        <!-- CONTACT INFO -->
-        <div class="col-md-6">
+        <!-- 🔹 CONTACT INFO & QUICK CHANNELS -->
+        <div class="col-lg-5">
+            <div class="d-flex flex-column gap-4 h-100">
 
-            <div class="card p-4 shadow-sm h-100">
+                <!-- Info Card -->
+                <div class="card hrms-card p-4 flex-grow-1">
+                    <h5 class="fw-bold mb-4 d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill text-primary"></i>
+                        @Localizer["ContactInformation"]
+                    </h5>
 
-                <h5 class="mb-3">
-                    @Localizer["ContactInformation"]
-                </h5>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="feature-icon-box primary mb-0" style="width:42px; height:42px; font-size:1.1rem; flex-shrink: 0;">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div>
+                                <span class="d-block fw-bold text-dark small">@Localizer["Address"]</span>
+                                <span class="text-muted small">Kolkata, West Bengal, India</span>
+                            </div>
+                        </div>
 
-                <p>
-                    <strong>
-                        📍 @Localizer["Address"]:
-                    </strong>
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="feature-icon-box success mb-0" style="width:42px; height:42px; font-size:1.1rem; flex-shrink: 0;">
+                                <i class="bi bi-telephone-fill"></i>
+                            </div>
+                            <div>
+                                <span class="d-block fw-bold text-dark small">@Localizer["Phone"]</span>
+                                <span class="text-muted small">+91 8918924229</span>
+                            </div>
+                        </div>
 
-                    Kolkata, India
-                </p>
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="feature-icon-box info mb-0" style="width:42px; height:42px; font-size:1.1rem; flex-shrink: 0;">
+                                <i class="bi bi-envelope-fill"></i>
+                            </div>
+                            <div>
+                                <span class="d-block fw-bold text-dark small">@Localizer["Email"]</span>
+                                <span class="text-muted small">tapajyotinaskar15@gmail.com</span>
+                            </div>
+                        </div>
+                    </div>
 
-                <p>
-                    <strong>
-                        📞 @Localizer["Phone"]:
-                    </strong>
+                    <hr class="my-4" />
 
-                    +91 1234567890
-                </p>
+                    <div>
+                        <h6 class="fw-bold mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-clock-fill text-warning"></i>
+                            @Localizer["WorkingHours"]
+                        </h6>
+                        <div class="p-3 rounded-3 bg-light d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold text-dark">@Localizer["Monday"] - @Localizer["Friday"]</span>
+                            <span class="badge bg-primary text-white">09:00 AM - 06:00 PM</span>
+                        </div>
+                    </div>
+                </div>
 
-                <p>
-                    <strong>
-                        📧 @Localizer["Email"]:
-                    </strong>
-
-                    support@hrms.com
-                </p>
-
-                <hr />
-
-                <h6>
-                    @Localizer["WorkingHours"]
-                </h6>
-
-                <p class="mb-0">
-                    @Localizer["Monday"] - @Localizer["Friday"]: 9:00 AM - 6:00 PM
-                </p>
+                <!-- Live Assistance Callout -->
+                <div class="card border-0 rounded-4 p-4 text-white" style="background: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-headset fs-1"></i>
+                        <div>
+                            <h6 class="fw-bold mb-1">Need Urgent Assistance?</h6>
+                            <p class="small mb-0 opacity-90">HR Administrators are ready to resolve ticket requests promptly.</p>
+                        </div>
+                    </div>
+                </div>
 
             </div>
-
         </div>
 
     </div>
 
-    <!-- MAP -->
-    <div class="mt-5">
-
+    <!-- 🔹 MAP CARD -->
+    <div class="card hrms-card overflow-hidden">
+        <div class="card-header bg-white border-0 py-3 px-4 d-flex align-items-center gap-2">
+            <i class="bi bi-map-fill text-primary"></i>
+            <span class="fw-bold">Our Office Location</span>
+        </div>
         <iframe src="https://maps.google.com/maps?q=kolkata&t=&z=13&ie=UTF8&iwloc=&output=embed"
                 width="100%"
-                height="300"
+                height="320"
                 style="border:0;"
+                loading="lazy"
                 allowfullscreen>
         </iframe>
-
     </div>
 
 </div>
