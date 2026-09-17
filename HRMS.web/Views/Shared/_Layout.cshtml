@@ -207,9 +207,9 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Task/") ? "active" : "")" href="/Task/AddTask">
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Task/") ? "active" : "")" href="/Task/Index">
                             <i class="bi bi-check2-square"></i>
-                            <span>Task Assignment</span>
+                            <span>Task Management</span>
                         </a>
                     </li>
 
@@ -329,6 +329,15 @@
                         <a class="nav-link @(Context.Request.Path.Value.Contains("/Employee/MyAttendance") ? "active" : "")" href="/Employee/MyAttendance">
                             <i class="bi bi-clock"></i>
                             <span>My Attendance</span>
+                        </a>
+                    </li>
+
+                    <div class="sidebar-nav-divider nav-divider">Tasks & Projects</div>
+
+                    <li class="nav-item">
+                        <a class="nav-link @(Context.Request.Path.Value.Contains("/Task/MyTasks") ? "active" : "")" href="/Task/MyTasks">
+                            <i class="bi bi-check2-circle"></i>
+                            <span>My Assigned Tasks</span>
                         </a>
                     </li>
 

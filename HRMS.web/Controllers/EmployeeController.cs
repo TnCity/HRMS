@@ -1,4 +1,4 @@
-﻿using HRMS.BLL.Services;
+using HRMS.BLL.Services;
 using HRMS.DAL;
 using HRMS.Entities;
 using HRMS.web.Models;
@@ -279,6 +279,14 @@ namespace HRMS.web.Controllers
                 loggedInEmployee.Name
             );
 
+            if (!string.IsNullOrEmpty(loggedInEmployee.Role))
+            {
+                HttpContext.Session.SetString(
+                    "EmployeeRole",
+                    loggedInEmployee.Role
+                );
+            }
+
             return RedirectToAction("Dashboard");
         }
 
@@ -327,7 +335,7 @@ namespace HRMS.web.Controllers
         }
 
         // ====================== DASHBOARD ======================
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard()
         {
             var empId = HttpContext.Session.GetInt32("EmployeeId");
 
@@ -335,6 +343,18 @@ namespace HRMS.web.Controllers
                 return RedirectToAction("Login");
 
             var emp = _service.GetEmployeeById(empId.Value);
+
+            // Fetch Task KPI and Active Tasks for Employee Dashboard
+            var tasks = await _context.Tasks
+                .Where(t => t.EmployeeId == empId.Value)
+                .OrderByDescending(t => t.Date)
+                .ToListAsync();
+
+            ViewBag.TotalTasksCount = tasks.Count;
+            ViewBag.PendingTasksCount = tasks.Count(t => t.Status == "Pending");
+            ViewBag.InProgressTasksCount = tasks.Count(t => t.Status == "In Progress");
+            ViewBag.CompletedTasksCount = tasks.Count(t => t.Status == "Completed" || t.IsCompleted);
+            ViewBag.ActiveTasks = tasks.Where(t => t.Status != "Completed" && !t.IsCompleted).Take(4).ToList();
 
             return View(emp);
         }
