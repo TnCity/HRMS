@@ -1,0 +1,180 @@
+@model HRMS.web.Models.EditTaskVM
+
+@{
+    ViewData["Title"] = "Edit Task";
+}
+
+<div class="container-fluid px-lg-4 py-3">
+
+    <!-- 🔹 BREADCRUMB & HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a href="/Admin/Dashboard" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="/Task/Index" class="text-decoration-none">Task Management</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Edit Task</li>
+                </ol>
+            </nav>
+            <h2 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-pencil-square text-primary me-2"></i>Edit Task Assignment
+            </h2>
+            <p class="text-muted small mb-0">Modify task parameters, re-assign team members, adjust deadlines, or update status.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="/Task/Index" class="btn btn-outline-secondary rounded-pill px-3 py-2 small">
+                <i class="bi bi-arrow-left me-1"></i> Back to Task List
+            </a>
+        </div>
+    </div>
+
+    <!-- 🔹 TASK EDIT FORM CARD -->
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+
+            <div class="card hrms-card shadow-lg border-0 overflow-hidden">
+                <div class="p-4" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: white;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-box primary mb-0" style="background: rgba(255,255,255,0.15); color: white; width: 48px; height: 48px; font-size: 1.4rem;">
+                                <i class="bi bi-sliders"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1 text-white">Update Task #@Model.Id</h5>
+                                <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1 small">
+                                    <i class="bi bi-person-fill-gear me-1"></i> Assigned by @(Model.AssignedBy ?? "HR")
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                                <span class="fw-semibold">Please correct the errors below.</span>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form method="post" asp-action="Edit" id="editTaskForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="AssignedBy" />
+                        <input type="hidden" asp-for="CompletedDate" />
+
+                        <!-- Task Title -->
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold small text-dark">
+                                Task Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" asp-for="Title" class="form-control" required />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Task Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-bold small text-dark">
+                                Task Description & Deliverables
+                            </label>
+                            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <!-- Assignee -->
+                            <div class="col-md-6">
+                                <label asp-for="EmployeeId" class="form-label fw-bold small text-dark">
+                                    Assignee <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select" required></select>
+                                <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Priority -->
+                            <div class="col-md-6">
+                                <label asp-for="Priority" class="form-label fw-bold small text-dark">
+                                    Priority Level <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="Priority" class="form-select">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Urgent">Urgent</option>
+                                </select>
+                                <span asp-validation-for="Priority" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <!-- Status -->
+                            <div class="col-md-4">
+                                <label asp-for="Status" class="form-label fw-bold small text-dark">
+                                    Status <span class="text-danger">*</span>
+                                </label>
+                                <select asp-for="Status" class="form-select">
+                                    <option value="Pending">Pending</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="On Hold">On Hold</option>
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Assigned Date -->
+                            <div class="col-md-4">
+                                <label asp-for="Date" class="form-label fw-bold small text-dark">
+                                    Assigned Date <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" asp-for="Date" class="form-control" required />
+                                <span asp-validation-for="Date" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Due Date -->
+                            <div class="col-md-4">
+                                <label asp-for="DueDate" class="form-label fw-bold small text-dark">
+                                    Deadline
+                                </label>
+                                <input type="date" asp-for="DueDate" class="form-control" />
+                                <span asp-validation-for="DueDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Employee Remarks / Deliverables -->
+                        <div class="mb-4">
+                            <label asp-for="EmployeeRemarks" class="form-label fw-bold small text-dark">
+                                Employee Submission Remarks / Solution Notes
+                            </label>
+                            <textarea asp-for="EmployeeRemarks" class="form-control" rows="3" placeholder="Notes submitted by employee upon progress or completion..."></textarea>
+                            <span asp-validation-for="EmployeeRemarks" class="text-danger small"></span>
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-end gap-3 pt-3">
+                            <a href="/Task/Index" class="btn btn-light rounded-pill px-4 py-2 text-muted fw-semibold">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-semibold shadow-sm hover-lift">
+                                <i class="bi bi-save me-1"></i> Save Changes
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
