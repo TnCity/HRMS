@@ -1,34 +1,251 @@
-﻿@model IEnumerable<HRMS.Entities.LeaveRequest>
+@model IEnumerable<HRMS.Entities.LeaveRequest>
 
-<h3>My Leaves</h3>
+@{
+    ViewData["Title"] = "My Leaves";
+    var allLeaves = (Model ?? Enumerable.Empty<HRMS.Entities.LeaveRequest>()).OrderByDescending(l => l.AppliedOn).ToList();
+}
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>From</th>
-            <th>To</th>
-            <th>Type</th>
-            <th>Reason</th>
-            <th>Status</th>
-        </tr>
-    </thead>
+<div class="container-fluid px-lg-4 py-4">
 
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.FromDate.ToString("dd/MM/yyyy")</td>
-                <td>@item.ToDate.ToString("dd/MM/yyyy")</td>
-                <td>@item.LeaveType</td>
-                <td>@item.Reason</td>
-                <td>
-                    <span class="badge
-                        @(item.Status == "Approved" ? "bg-success" :
-                                                    item.Status == "Rejected" ? "bg-danger" : "bg-warning")">
-                        @item.Status
-                    </span>
-                </td>
-            </tr>
+    <!-- 🔹 HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">My Leaves</h3>
+            <p class="text-muted small mb-0">View and track all your submitted leave applications.</p>
+        </div>
+        <div>
+            <a href="/Leave/Apply" class="btn btn-primary px-3 py-2 rounded-3 shadow-sm small fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i> Apply Leave
+            </a>
+        </div>
+    </div>
+
+    <!-- 🔹 ALERTS -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+            <div>@TempData["Success"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+            <div>@TempData["Error"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- 🔹 SIMPLE FILTER BAR (STATUS & DATES) -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
+        <div class="card-body p-3">
+            <div class="row g-2 align-items-end">
+
+                <!-- Status Filter -->
+                <div class="col-12 col-sm-6 col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">Status</label>
+                    <select id="statusFilter" class="form-select form-select-sm" onchange="applyFilters()">
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <!-- From Date Filter -->
+                <div class="col-6 col-sm-6 col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">From Date</label>
+                    <input type="date" id="fromDateFilter" class="form-control form-control-sm" onchange="applyFilters()" />
+                </div>
+
+                <!-- To Date Filter -->
+                <div class="col-6 col-sm-6 col-md-3">
+                    <label class="form-label small fw-semibold text-muted mb-1">To Date</label>
+                    <input type="date" id="toDateFilter" class="form-control form-control-sm" onchange="applyFilters()" />
+                </div>
+
+                <!-- Reset Button -->
+                <div class="col-12 col-md-3 text-md-end">
+                    <button type="button" class="btn btn-outline-secondary btn-sm w-100 w-md-auto px-3" onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 LEAVE REQUESTS TABLE -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle table-hover mb-0" id="leavesTable">
+                <thead class="table-light text-muted small text-uppercase">
+                    <tr>
+                        <th class="ps-3 py-3" style="width: 60px;">#</th>
+                        <th class="py-3" style="width: 130px;">Leave Type</th>
+                        <th class="py-3" style="width: 140px;">From Date</th>
+                        <th class="py-3" style="width: 140px;">To Date</th>
+                        <th class="py-3 text-center" style="width: 100px;">Days</th>
+                        <th class="py-3">Reason</th>
+                        <th class="pe-3 py-3 text-center" style="width: 130px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (allLeaves.Any())
+                    {
+                        int index = 1;
+                        @foreach (var item in allLeaves)
+                        {
+                            int duration = (int)(item.ToDate.Date - item.FromDate.Date).TotalDays + 1;
+                            if (duration < 1) duration = 1;
+
+                            var statusLower = item.Status?.ToLower() ?? "pending";
+                            var fromDateIso = item.FromDate.ToString("yyyy-MM-dd");
+                            var toDateIso = item.ToDate.ToString("yyyy-MM-dd");
+
+                            <tr class="leave-row"
+                                data-status="@statusLower"
+                                data-from="@fromDateIso"
+                                data-to="@toDateIso">
+                                
+                                <td class="ps-3 text-muted small">@index</td>
+
+                                <td class="fw-semibold text-dark small">
+                                    @item.LeaveType
+                                </td>
+
+                                <td class="small text-dark">
+                                    @item.FromDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td class="small text-dark">
+                                    @item.ToDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border px-2 py-1 small">
+                                        @duration @(duration == 1 ? "day" : "days")
+                                    </span>
+                                </td>
+
+                                <td class="small text-muted" style="max-width: 350px;">
+                                    @item.Reason
+                                </td>
+
+                                <td class="pe-3 text-center">
+                                    @if (item.Status == "Approved")
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-semibold small">
+                                            Approved
+                                        </span>
+                                    }
+                                    else if (item.Status == "Rejected")
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1 fw-semibold small">
+                                            Rejected
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 fw-semibold small">
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-calendar-x fs-2 text-secondary mb-2 d-block opacity-50"></i>
+                                <span class="fw-semibold small">No leave requests found.</span>
+                                <div class="mt-2">
+                                    <a href="/Leave/Apply" class="btn btn-sm btn-primary">Apply Leave</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Filter-Empty notice -->
+        <div id="noFilterMatch" class="text-center py-4 d-none">
+            <span class="text-muted small">No leaves match your selected filter criteria.</span>
+        </div>
+
+        <!-- Footer Count -->
+        <div class="card-footer bg-white border-top py-2 px-3 d-flex justify-content-between align-items-center text-muted tiny">
+            <span>Total records: <strong id="visibleCount" class="text-dark">@allLeaves.Count</strong></span>
+            <span>Showing filtered results</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- ⚡ SIMPLE JAVASCRIPT FILTER -->
+@section Scripts {
+    <script>
+        function applyFilters() {
+            const selectedStatus = document.getElementById('statusFilter').value.toLowerCase();
+            const fromDateFilter = document.getElementById('fromDateFilter').value;
+            const toDateFilter = document.getElementById('toDateFilter').value;
+
+            const rows = document.querySelectorAll('.leave-row');
+            let count = 0;
+
+            rows.forEach(row => {
+                const rowStatus = row.getAttribute('data-status') || '';
+                const rowFrom = row.getAttribute('data-from') || '';
+                const rowTo = row.getAttribute('data-to') || '';
+
+                // Check status
+                let matchStatus = (selectedStatus === 'all') || (rowStatus === selectedStatus);
+
+                // Check date range
+                let matchDate = true;
+                if (fromDateFilter && rowTo < fromDateFilter) {
+                    matchDate = false;
+                }
+                if (toDateFilter && rowFrom > toDateFilter) {
+                    matchDate = false;
+                }
+
+                if (matchStatus && matchDate) {
+                    row.style.display = '';
+                    count++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Update visible count
+            const countEl = document.getElementById('visibleCount');
+            if (countEl) countEl.textContent = count;
+
+            // Toggle empty notice
+            const noMatch = document.getElementById('noFilterMatch');
+            if (noMatch) {
+                if (count === 0 && rows.length > 0) {
+                    noMatch.classList.remove('d-none');
+                } else {
+                    noMatch.classList.add('d-none');
+                }
+            }
         }
-    </tbody>
-</table>
+
+        function resetFilters() {
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('fromDateFilter').value = '';
+            document.getElementById('toDateFilter').value = '';
+            applyFilters();
+        }
+    </script>
+}
+

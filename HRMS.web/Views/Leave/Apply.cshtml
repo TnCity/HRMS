@@ -1,63 +1,1087 @@
-﻿@model HRMS.Entities.LeaveRequest
+@model HRMS.Entities.LeaveRequest
+@using Microsoft.EntityFrameworkCore
+@inject HRMS.DAL.HRMSDbContext DbContext
 
 @{
     ViewData["Title"] = "Apply Leave";
+
+    var employeeId = Context.Session.GetInt32("EmployeeId");
+    var employeeName = Context.Session.GetString("EmployeeName");
+
+    HRMS.Entities.Employee? currentEmployee = null;
+    List<HRMS.Entities.LeaveRequest> myLeavesThisYear = new();
+    List<HRMS.Entities.LeaveRequest> recentLeaves = new();
+    List<HRMS.Entities.Holiday> upcomingHolidays = new();
+
+    int clUsed = 0, slUsed = 0, plUsed = 0, lopUsed = 0;
+    const int clTotal = 12;
+    const int slTotal = 5;
+    const int plTotal = 10;
+
+    if (employeeId.HasValue)
+    {
+        currentEmployee = DbContext.Employees
+            .Include(e => e.Department)
+            .FirstOrDefault(e => e.EmployeeId == employeeId.Value);
+
+        var currentYear = DateTime.Now.Year;
+
+        myLeavesThisYear = DbContext.LeaveRequests
+            .Where(l => l.EmployeeId == employeeId.Value && l.FromDate.Year == currentYear && l.Status != "Rejected")
+            .ToList();
+
+        foreach (var l in myLeavesThisYear)
+        {
+            int days = (int)(l.ToDate.Date - l.FromDate.Date).TotalDays + 1;
+            if (days < 1) days = 1;
+
+            switch (l.LeaveType)
+            {
+                case HRMS.Entities.LeaveType.CL:
+                    clUsed += days;
+                    break;
+                case HRMS.Entities.LeaveType.SL:
+                    slUsed += days;
+                    break;
+                case HRMS.Entities.LeaveType.PL:
+                    plUsed += days;
+                    break;
+                case HRMS.Entities.LeaveType.LOP:
+                    lopUsed += days;
+                    break;
+            }
+        }
+
+        recentLeaves = DbContext.LeaveRequests
+            .Where(l => l.EmployeeId == employeeId.Value)
+            .OrderByDescending(l => l.AppliedOn)
+            .Take(4)
+            .ToList();
+
+        upcomingHolidays = DbContext.Holidays
+            .Where(h => h.HolidayDate >= DateTime.Today)
+            .OrderBy(h => h.HolidayDate)
+            .Take(3)
+            .ToList();
+    }
+
+    int clRemaining = Math.Max(0, clTotal - clUsed);
+    int slRemaining = Math.Max(0, slTotal - slUsed);
+    int plRemaining = Math.Max(0, plTotal - plUsed);
+
+    int clPct = Math.Min(100, (int)Math.Round((double)clUsed / clTotal * 100));
+    int slPct = Math.Min(100, (int)Math.Round((double)slUsed / slTotal * 100));
+    int plPct = Math.Min(100, (int)Math.Round((double)plUsed / plTotal * 100));
+
+    var fromDateStr = (Model != null && Model.FromDate != default)
+        ? Model.FromDate.ToString("yyyy-MM-dd")
+        : DateTime.Today.ToString("yyyy-MM-dd");
+
+    var toDateStr = (Model != null && Model.ToDate != default)
+        ? Model.ToDate.ToString("yyyy-MM-dd")
+        : DateTime.Today.ToString("yyyy-MM-dd");
 }
 
-<div style="background-color:cadetblue; min-height:100vh; padding-top:40px;">
+<div class="container-fluid px-lg-4 py-3">
 
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-6">
+    <!-- 🔹 BREADCRUMB & HEADER BANNER -->
+    <div class="hero-wrapper mb-4 p-4 p-lg-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%); border-radius: var(--hrms-radius-lg);">
+        <div class="hero-glow-1" style="background: radial-gradient(circle, rgba(99, 102, 241, 0.45) 0%, transparent 70%);"></div>
+        <div class="hero-glow-2" style="background: radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, transparent 70%);"></div>
 
-                <div class="card shadow-lg border-0 rounded-3">
-                    <div class="card-body p-4">
-
-                        <h3 class="text-center mb-4 text-primary">Apply Leave</h3>
-
-                        <div class="text-danger mb-3">
-                            @Html.ValidationSummary()
-                        </div>
-
-                        <form asp-action="Apply" method="post">
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">From Date</label>
-                                <input asp-for="FromDate" type="date" class="form-control" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">To Date</label>
-                                <input asp-for="ToDate" type="date" class="form-control" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Leave Type</label>
-                                <select asp-for="LeaveType"
-                                        asp-items="Html.GetEnumSelectList<HRMS.Entities.LeaveType>()"
-                                        class="form-select">
-                                    <option value="">-- Select Leave Type --</option>
-                                </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Reason</label>
-                                <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
-                            </div>
-
-                            <div class="d-grid">
-                                <button type="submit" class="btn btn-primary">
-                                    Apply Leave
-                                </button>
-                            </div>
-
-                        </form>
-
-                    </div>
+        <div class="row align-items-center position-relative" style="z-index: 2;">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <nav aria-label="breadcrumb" class="mb-2">
+                    <ol class="breadcrumb mb-0 small" style="--bs-breadcrumb-divider: '›';">
+                        <li class="breadcrumb-item"><a href="/Employee/Dashboard" class="text-white opacity-75 text-decoration-none"><i class="bi bi-house-door me-1"></i> Dashboard</a></li>
+                        <li class="breadcrumb-item text-white opacity-75">Leave &amp; Time</li>
+                        <li class="breadcrumb-item active text-white fw-semibold" aria-current="page">Apply Leave</li>
+                    </ol>
+                </nav>
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="hero-badge mb-0" style="background: rgba(99, 102, 241, 0.25); border-color: rgba(129, 140, 248, 0.4);">
+                        <i class="bi bi-calendar-plus text-info"></i> Leave Management
+                    </span>
+                    @if (currentEmployee != null)
+                    {
+                        <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1 small">
+                            <i class="bi bi-person-badge me-1"></i> @currentEmployee.Name &bull; @(currentEmployee.Designation ?? "Team Member")
+                        </span>
+                        @if (currentEmployee.Department != null)
+                        {
+                            <span class="badge bg-white bg-opacity-10 text-white rounded-pill px-3 py-1 small">
+                                <i class="bi bi-building me-1"></i> @currentEmployee.Department.DepartmentName
+                            </span>
+                        }
+                    }
                 </div>
+                <h1 class="display-6 fw-bold text-white mb-2">
+                    Request Time Off
+                </h1>
+                <p class="text-light opacity-90 small mb-0 pe-lg-5">
+                    Submit your planned vacation, medical leave, or casual time-off request. Your manager will be notified instantly for review.
+                </p>
+            </div>
 
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="/Leave/MyLeaves" class="btn btn-light rounded-pill px-3 py-2 fw-semibold text-primary shadow-sm small">
+                        <i class="bi bi-clock-history me-1"></i> My Leave Status
+                    </a>
+                    <a href="/Holiday/HolidayList" class="btn btn-hrms-glass px-3 py-2 small">
+                        <i class="bi bi-calendar-event me-1"></i> Holiday Calendar
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- 🔹 LEAVE BALANCE CARDS (QUICK STATS) -->
+    <div class="row g-3 mb-4">
+        <!-- Casual Leave -->
+        <div class="col-6 col-md-3">
+            <div class="card hrms-card leave-balance-card p-3 h-100 hover-lift" onclick="selectLeaveType('0')" title="Click to select Casual Leave">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="balance-icon-box bg-primary-subtle text-primary">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 small fw-bold">CL</span>
+                </div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.75rem;">Casual Leave</div>
+                <div class="d-flex align-items-baseline gap-2 mt-1">
+                    <span class="fs-3 fw-extrabold text-dark">@clRemaining</span>
+                    <span class="text-muted small">/ @clTotal days left</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: @clPct%;" aria-valuenow="@clPct" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
+                    <span>Used: @clUsed days</span>
+                    <span>Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sick Leave -->
+        <div class="col-6 col-md-3">
+            <div class="card hrms-card leave-balance-card p-3 h-100 hover-lift" onclick="selectLeaveType('1')" title="Click to select Sick Leave">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="balance-icon-box bg-danger-subtle text-danger">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </div>
+                    <span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1 small fw-bold">SL</span>
+                </div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.75rem;">Sick Leave</div>
+                <div class="d-flex align-items-baseline gap-2 mt-1">
+                    <span class="fs-3 fw-extrabold text-dark">@slRemaining</span>
+                    <span class="text-muted small">/ @slTotal days left</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-danger" role="progressbar" style="width: @slPct%;" aria-valuenow="@slPct" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
+                    <span>Used: @slUsed days</span>
+                    <span>Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paid Leave -->
+        <div class="col-6 col-md-3">
+            <div class="card hrms-card leave-balance-card p-3 h-100 hover-lift" onclick="selectLeaveType('2')" title="Click to select Paid Leave">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="balance-icon-box bg-success-subtle text-success">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small fw-bold">PL</span>
+                </div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.75rem;">Paid / Earned Leave</div>
+                <div class="d-flex align-items-baseline gap-2 mt-1">
+                    <span class="fs-3 fw-extrabold text-dark">@plRemaining</span>
+                    <span class="text-muted small">/ @plTotal days left</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: @plPct%;" aria-valuenow="@plPct" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
+                    <span>Used: @plUsed days</span>
+                    <span>Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loss of Pay -->
+        <div class="col-6 col-md-3">
+            <div class="card hrms-card leave-balance-card p-3 h-100 hover-lift" onclick="selectLeaveType('3')" title="Click to select Loss of Pay">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="balance-icon-box bg-warning-subtle text-warning">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <span class="badge bg-warning-subtle text-warning rounded-pill px-2 py-1 small fw-bold">LOP</span>
+                </div>
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.75rem;">Loss of Pay</div>
+                <div class="d-flex align-items-baseline gap-2 mt-1">
+                    <span class="fs-3 fw-extrabold text-dark">@lopUsed</span>
+                    <span class="text-muted small">days taken this year</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
+                    <span>Unpaid quota</span>
+                    <span>No max limit</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 MAIN SECTION: APPLICATION FORM & SIDEBAR -->
+    <div class="row g-4">
+
+        <!-- 📝 LEFT COLUMN: LEAVE APPLICATION FORM -->
+        <div class="col-lg-8">
+            <div class="card hrms-card shadow-sm border-0 rounded-4 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="feature-icon-box primary mb-0" style="width: 38px; height: 38px; font-size: 1.1rem;">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Leave Application Form</h5>
+                            <span class="text-muted small">Please fill in the required details accurately</span>
+                        </div>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill small fw-semibold">
+                        <i class="bi bi-shield-check me-1"></i> Direct HR Workflow
+                    </span>
+                </div>
+
+                <div class="card-body p-4 p-lg-5">
+
+                    <!-- Server Alert Messages -->
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                            <div>@TempData["Success"]</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+                            <div>@TempData["Error"]</div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey("") && ViewData.ModelState[""]?.Errors.Count > 0)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start gap-2 p-3 rounded-3 mb-4" role="alert">
+                            <i class="bi bi-exclamation-octagon-fill fs-5 text-danger mt-1"></i>
+                            <div>
+                                <strong class="d-block mb-1">Please fix the following issues:</strong>
+                                <ul class="mb-0 ps-3 small">
+                                    @foreach (var error in ViewData.ModelState[""]?.Errors ?? Enumerable.Empty<Microsoft.AspNetCore.Mvc.ModelBinding.ModelError>())
+                                    {
+                                        <li>@error.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Apply" method="post" id="leaveApplicationForm" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <!-- STEP 1: LEAVE TYPE SELECTION -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label fw-bold text-dark mb-0">
+                                    <span class="step-num-badge me-2">1</span> Choose Leave Type <span class="text-danger">*</span>
+                                </label>
+                                <span class="text-muted small" id="leaveTypeNoticeText">Select one from below</span>
+                            </div>
+
+                            <!-- Visual Card Selector Grid -->
+                            <div class="row g-2 mb-2" id="leaveTypeGrid">
+                                <div class="col-6 col-sm-3">
+                                    <div class="type-selection-card text-center p-3 h-100" data-value="0" onclick="selectLeaveType('0')">
+                                        <div class="type-icon mb-1 text-primary"><i class="bi bi-briefcase"></i></div>
+                                        <div class="fw-bold small text-dark">Casual Leave</div>
+                                        <div class="text-muted tiny">@clRemaining days avail</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <div class="type-selection-card text-center p-3 h-100" data-value="1" onclick="selectLeaveType('1')">
+                                        <div class="type-icon mb-1 text-danger"><i class="bi bi-heart-pulse"></i></div>
+                                        <div class="fw-bold small text-dark">Sick Leave</div>
+                                        <div class="text-muted tiny">@slRemaining days avail</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <div class="type-selection-card text-center p-3 h-100" data-value="2" onclick="selectLeaveType('2')">
+                                        <div class="type-icon mb-1 text-success"><i class="bi bi-calendar-check"></i></div>
+                                        <div class="fw-bold small text-dark">Paid Leave</div>
+                                        <div class="text-muted tiny">@plRemaining days avail</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-sm-3">
+                                    <div class="type-selection-card text-center p-3 h-100" data-value="3" onclick="selectLeaveType('3')">
+                                        <div class="type-icon mb-1 text-warning"><i class="bi bi-wallet2"></i></div>
+                                        <div class="fw-bold small text-dark">Loss of Pay</div>
+                                        <div class="text-muted tiny">Unpaid</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Actual select input synced with visual cards -->
+                            <div class="form-group">
+                                <select asp-for="LeaveType"
+                                        id="LeaveTypeSelect"
+                                        asp-items="Html.GetEnumSelectList<HRMS.Entities.LeaveType>()"
+                                        class="form-select form-select-lg custom-select-styled"
+                                        onchange="syncTypeCardsFromSelect(this.value)">
+                                    <option value="">-- Or Select from Dropdown --</option>
+                                </select>
+                                <span asp-validation-for="LeaveType" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <!-- Policy notice for selected leave type -->
+                            <div id="typePolicyAlert" class="type-policy-box d-none mt-2 p-2 px-3 rounded-3 small">
+                                <i class="bi bi-info-circle-fill me-1"></i> <span id="typePolicyText"></span>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: DATE RANGE WITH QUICK PRESETS -->
+                        <div class="mb-4">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                                <label class="form-label fw-bold text-dark mb-0">
+                                    <span class="step-num-badge me-2">2</span> Select Leave Dates <span class="text-danger">*</span>
+                                </label>
+
+                                <!-- Quick Presets -->
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Date Presets">
+                                    <button type="button" class="btn btn-outline-secondary date-preset-btn" onclick="applyPreset('today')">Today</button>
+                                    <button type="button" class="btn btn-outline-secondary date-preset-btn" onclick="applyPreset('tomorrow')">Tomorrow</button>
+                                    <button type="button" class="btn btn-outline-secondary date-preset-btn" onclick="applyPreset('next3days')">Next 3 Days</button>
+                                    <button type="button" class="btn btn-outline-secondary date-preset-btn" onclick="applyPreset('nextweek')">Next Week (Mon-Fri)</button>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label class="form-label fw-semibold small text-muted mb-1">
+                                            <i class="bi bi-calendar-event me-1 text-primary"></i> From Date
+                                        </label>
+                                        <div class="input-icon-group">
+                                            <input asp-for="FromDate"
+                                                   id="FromDate"
+                                                   type="date"
+                                                   class="form-control form-control-lg styled-date-input"
+                                                   value="@fromDateStr"
+                                                   required />
+                                        </div>
+                                        <span asp-validation-for="FromDate" class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label class="form-label fw-semibold small text-muted mb-1">
+                                            <i class="bi bi-calendar-event-fill me-1 text-primary"></i> To Date
+                                        </label>
+                                        <div class="input-icon-group">
+                                            <input asp-for="ToDate"
+                                                   id="ToDate"
+                                                   type="date"
+                                                   class="form-control form-control-lg styled-date-input"
+                                                   value="@toDateStr"
+                                                   required />
+                                        </div>
+                                        <span asp-validation-for="ToDate" class="text-danger small mt-1 d-block"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ⚡ Real-Time Duration Preview & Calculator -->
+                            <div class="duration-preview-card mt-3 p-3 rounded-3" id="durationBox">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="duration-icon-pill">
+                                            <i class="bi bi-stopwatch text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <span class="d-block fw-bold text-dark" id="durationText">1 Day Requested</span>
+                                            <span class="text-muted tiny" id="durationSubtext">Calculating date span...</span>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold" id="workingDaysBadge">
+                                        1 Working Day
+                                    </span>
+                                </div>
+                                <div id="dateRangeError" class="alert alert-danger py-2 px-3 mt-2 mb-0 small d-none">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    <strong>Invalid Range:</strong> "To Date" cannot be earlier than "From Date".
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 3: REASON FOR LEAVE -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold text-dark mb-0">
+                                    <span class="step-num-badge me-2">3</span> Reason for Absence <span class="text-danger">*</span>
+                                </label>
+                                <span class="text-muted small" id="reasonCharCount">0 / 500 characters</span>
+                            </div>
+                            <p class="text-muted tiny mb-2">Provide brief, clear context for your manager's review.</p>
+
+                            <!-- Fast Suggestion Chips -->
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                <span class="badge bg-light text-dark border reason-chip" onclick="insertReason('Personal family emergency')">+ Family Emergency</span>
+                                <span class="badge bg-light text-dark border reason-chip" onclick="insertReason('Medical appointment and recovery')">+ Medical Checkup</span>
+                                <span class="badge bg-light text-dark border reason-chip" onclick="insertReason('Attending official personal business')">+ Personal Work</span>
+                                <span class="badge bg-light text-dark border reason-chip" onclick="insertReason('Out of town travel commitments')">+ Personal Travel</span>
+                            </div>
+
+                            <div class="position-relative">
+                                <textarea asp-for="Reason"
+                                          id="ReasonTextarea"
+                                          class="form-control styled-textarea"
+                                          rows="3"
+                                          maxlength="500"
+                                          placeholder="e.g. Taking leave due to scheduled doctor consultation. Urgent tasks have been handed over to..."
+                                          required></textarea>
+                            </div>
+                            <span asp-validation-for="Reason" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <!-- ACTION BUTTONS -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top">
+                            <a href="/Employee/Dashboard" class="btn btn-outline-secondary rounded-pill px-4 py-2 text-decoration-none small">
+                                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                            </a>
+
+                            <div class="d-flex gap-2">
+                                <button type="reset" class="btn btn-light rounded-pill px-4 py-2 border small" onclick="resetLeaveForm()">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                                </button>
+                                <button type="submit" class="btn btn-hrms-primary px-4 py-2 shadow" id="btnSubmitLeave">
+                                    <span id="btnSubmitSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+                                    <i class="bi bi-send-fill me-1" id="btnSubmitIcon"></i>
+                                    <span id="btnSubmitText">Submit Leave Request</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 📌 RIGHT COLUMN: SIDEBAR WIDGETS -->
+        <div class="col-lg-4">
+
+            <!-- 1. Recent Leave Applications Widget -->
+            <div class="card hrms-card shadow-sm border-0 rounded-4 mb-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+                    <h6 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-clock-history me-1 text-primary"></i> Recent Requests
+                    </h6>
+                    <a href="/Leave/MyLeaves" class="small text-primary text-decoration-none fw-semibold">View All</a>
+                </div>
+                <div class="card-body p-3">
+                    @if (recentLeaves.Any())
+                    {
+                        <div class="recent-leaves-list">
+                            @foreach (var leave in recentLeaves)
+                            {
+                                int duration = (int)(leave.ToDate.Date - leave.FromDate.Date).TotalDays + 1;
+                                <div class="recent-leave-item p-2 mb-2 rounded-3">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <div class="d-flex align-items-center gap-1">
+                                            <span class="badge bg-secondary-subtle text-secondary fw-bold" style="font-size: 0.7rem;">@leave.LeaveType</span>
+                                            <span class="fw-bold text-dark small">@duration @(duration == 1 ? "Day" : "Days")</span>
+                                        </div>
+                                        @if (leave.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 0.65rem;">
+                                                <i class="bi bi-check-circle-fill me-1"></i> Approved
+                                            </span>
+                                        }
+                                        else if (leave.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2 py-1" style="font-size: 0.65rem;">
+                                                <i class="bi bi-x-circle-fill me-1"></i> Rejected
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2 py-1" style="font-size: 0.65rem;">
+                                                <i class="bi bi-hourglass-split me-1"></i> Pending
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="text-muted tiny d-flex align-items-center gap-1">
+                                        <i class="bi bi-calendar3"></i>
+                                        <span>@leave.FromDate.ToString("dd MMM yyyy") &ndash; @leave.ToDate.ToString("dd MMM yyyy")</span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(leave.Reason))
+                                    {
+                                        <p class="text-muted tiny text-truncate mb-0 mt-1" title="@leave.Reason">
+                                            <i class="bi bi-chat-left-quote me-1"></i>@leave.Reason
+                                        </p>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-calendar2-check fs-2 text-secondary mb-2 d-block opacity-50"></i>
+                            <span class="small fw-semibold">No recent leave requests</span>
+                            <p class="tiny text-muted mb-0">Your submitted applications will appear here.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- 2. Upcoming Company Holidays Widget -->
+            <div class="card hrms-card shadow-sm border-0 rounded-4 mb-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-3 px-4 d-flex align-items-center justify-content-between">
+                    <h6 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-calendar-event me-1 text-info"></i> Upcoming Holidays
+                    </h6>
+                    <a href="/Holiday/HolidayList" class="small text-info text-decoration-none fw-semibold">Calendar</a>
+                </div>
+                <div class="card-body p-3">
+                    @if (upcomingHolidays.Any())
+                    {
+                        <div class="holiday-list">
+                            @foreach (var h in upcomingHolidays)
+                            {
+                                int daysUntil = (int)(h.HolidayDate.Date - DateTime.Today).TotalDays;
+                                <div class="d-flex align-items-center gap-3 p-2 mb-2 rounded-3 holiday-item">
+                                    <div class="holiday-date-badge text-center rounded-2 px-2 py-1">
+                                        <span class="d-block text-uppercase fw-bold tiny text-danger">@h.HolidayDate.ToString("MMM")</span>
+                                        <span class="d-block fw-extrabold fs-6 text-dark lh-1">@h.HolidayDate.ToString("dd")</span>
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <h6 class="fw-bold text-dark small mb-0 text-truncate">@h.HolidayName</h6>
+                                        <span class="text-muted tiny">@h.HolidayDate.ToString("dddd") &bull; @(daysUntil == 0 ? "Today" : daysUntil == 1 ? "Tomorrow" : $"In {daysUntil} days")</span>
+                                    </div>
+                                    <i class="bi bi-gift text-danger opacity-75"></i>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3 text-muted">
+                            <i class="bi bi-sun fs-2 text-warning mb-2 d-block opacity-50"></i>
+                            <span class="small fw-semibold">No upcoming holidays scheduled</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- 3. Leave Policy Guidelines Widget -->
+            <div class="card hrms-card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h6 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-shield-check me-1 text-success"></i> Leave Policy Guidelines
+                    </h6>
+                </div>
+                <div class="card-body p-3">
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small text-muted">
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-clock-fill text-primary mt-1"></i>
+                            <div>
+                                <strong class="text-dark d-block">Advance Notification</strong>
+                                Submit planned leave at least 24&ndash;48 hours prior to the date.
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-file-earmark-medical-fill text-danger mt-1"></i>
+                            <div>
+                                <strong class="text-dark d-block">Medical Certificate</strong>
+                                Sick leaves exceeding 2 consecutive days require a medical certificate upon return.
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-person-check-fill text-success mt-1"></i>
+                            <div>
+                                <strong class="text-dark d-block">Manager Approval</strong>
+                                Leaves remain in <em>Pending</em> status until officially reviewed by HR Admin.
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <i class="bi bi-exclamation-circle-fill text-warning mt-1"></i>
+                            <div>
+                                <strong class="text-dark d-block">Weekend Inclusion</strong>
+                                Saturday and Sunday are excluded from working day calculation.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
+<!-- 🎨 COMPONENT SPECIFIC STYLES -->
+<style>
+    .leave-balance-card {
+        cursor: pointer;
+        border: 1px solid var(--hrms-border);
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s;
+        border-radius: var(--hrms-radius-md);
+        background: #ffffff;
+    }
+
+    .leave-balance-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--hrms-primary);
+        box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.15);
+    }
+
+    .leave-balance-card.active {
+        border-color: var(--hrms-primary);
+        background: rgba(79, 70, 229, 0.03);
+        box-shadow: 0 0 0 2px var(--hrms-primary);
+    }
+
+    .balance-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .step-num-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--hrms-primary);
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .type-selection-card {
+        border: 1.5px solid var(--hrms-border);
+        border-radius: var(--hrms-radius-md);
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .type-selection-card:hover {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        transform: translateY(-2px);
+    }
+
+    .type-selection-card.active {
+        background: #ffffff;
+        border-color: var(--hrms-primary);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+    }
+
+    .type-selection-card .type-icon {
+        font-size: 1.4rem;
+    }
+
+    .tiny {
+        font-size: 0.72rem;
+    }
+
+    .custom-select-styled {
+        border: 1.5px solid var(--hrms-border);
+        border-radius: var(--hrms-radius-md);
+        font-size: 0.95rem;
+        padding: 0.75rem 1rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .custom-select-styled:focus {
+        border-color: var(--hrms-primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .styled-date-input {
+        border: 1.5px solid var(--hrms-border);
+        border-radius: var(--hrms-radius-md);
+        font-size: 0.95rem;
+        padding: 0.65rem 1rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .styled-date-input:focus {
+        border-color: var(--hrms-primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .styled-textarea {
+        border: 1.5px solid var(--hrms-border);
+        border-radius: var(--hrms-radius-md);
+        padding: 0.85rem 1rem;
+        font-size: 0.95rem;
+        resize: vertical;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .styled-textarea:focus {
+        border-color: var(--hrms-primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .duration-preview-card {
+        background: #f1f5f9;
+        border: 1px dashed #cbd5e1;
+        transition: background 0.2s;
+    }
+
+    .duration-icon-pill {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--hrms-shadow-sm);
+    }
+
+    .reason-chip {
+        cursor: pointer;
+        padding: 6px 12px;
+        border-radius: var(--hrms-radius-pill);
+        font-weight: 500;
+        font-size: 0.75rem;
+        transition: all 0.2s;
+    }
+
+    .reason-chip:hover {
+        background: var(--hrms-primary-light) !important;
+        color: var(--hrms-primary) !important;
+        border-color: var(--hrms-primary) !important;
+        transform: translateY(-1px);
+    }
+
+    .recent-leave-item {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        transition: background 0.2s;
+    }
+
+    .recent-leave-item:hover {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        box-shadow: var(--hrms-shadow-sm);
+    }
+
+    .holiday-item {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        transition: all 0.2s;
+    }
+
+    .holiday-item:hover {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        transform: translateX(2px);
+    }
+
+    .holiday-date-badge {
+        background: #ffe4e6;
+        min-width: 44px;
+        border: 1px solid #fecdd3;
+    }
+
+    .type-policy-box {
+        background: #eef2ff;
+        border-left: 4px solid var(--hrms-primary);
+        color: #3730a3;
+    }
+
+    .date-preset-btn {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+    }
+</style>
+
+<!-- ⚡ JAVASCRIPT LOGIC FOR DYNAMIC PREVIEWS & INTERACTIVITY -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Leave Type policy notes dictionary
+        const leavePolicies = {
+            '0': 'Casual Leave (CL): Suitable for personal events, family commitments, or short unplanned tasks. 24h advance notice recommended.',
+            '1': 'Sick Leave (SL): Reserved for recovery from illness or medical consultations. Doctor certificate required if leave > 2 consecutive days.',
+            '2': 'Paid Leave (PL): Annual earned leaves. Recommended for planned family trips or extended vacations. Requires manager approval.',
+            '3': 'Loss of Pay (LOP): Applicable when all paid leave balances have been exhausted. Deductions reflect in the monthly payroll cycle.'
+        };
+
+        // Select Leave Type handler
+        function selectLeaveType(value) {
+            const selectEl = document.getElementById('LeaveTypeSelect');
+            if (selectEl) {
+                selectEl.value = value;
+                syncTypeCardsFromSelect(value);
+            }
+        }
+
+        function syncTypeCardsFromSelect(value) {
+            // Update visual selection cards
+            const cards = document.querySelectorAll('.type-selection-card');
+            cards.forEach(card => {
+                if (card.getAttribute('data-value') === value) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+
+            // Update top balance cards
+            const balanceCards = document.querySelectorAll('.leave-balance-card');
+            balanceCards.forEach((bCard, idx) => {
+                if (idx.toString() === value) {
+                    bCard.classList.add('active');
+                } else {
+                    bCard.classList.remove('active');
+                }
+            });
+
+            // Update policy alert box
+            const policyAlert = document.getElementById('typePolicyAlert');
+            const policyText = document.getElementById('typePolicyText');
+            if (leavePolicies[value]) {
+                policyText.textContent = leavePolicies[value];
+                policyAlert.classList.remove('d-none');
+            } else {
+                policyAlert.classList.add('d-none');
+            }
+        }
+
+        // Apply quick date presets
+        function applyPreset(presetType) {
+            const fromInput = document.getElementById('FromDate');
+            const toInput = document.getElementById('ToDate');
+            if (!fromInput || !toInput) return;
+
+            const now = new Date();
+            const formatDate = (d) => {
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            };
+
+            let startDate = new Date(now);
+            let endDate = new Date(now);
+
+            switch (presetType) {
+                case 'today':
+                    startDate = new Date(now);
+                    endDate = new Date(now);
+                    break;
+                case 'tomorrow':
+                    startDate.setDate(now.getDate() + 1);
+                    endDate.setDate(now.getDate() + 1);
+                    break;
+                case 'next3days':
+                    startDate.setDate(now.getDate() + 1);
+                    endDate.setDate(startDate.getDate() + 2);
+                    break;
+                case 'nextweek':
+                    // Next Monday to Friday
+                    const dayOfWeek = now.getDay();
+                    const daysUntilNextMon = ((1 + 7 - dayOfWeek) % 7) || 7;
+                    startDate.setDate(now.getDate() + daysUntilNextMon);
+                    endDate = new Date(startDate);
+                    endDate.setDate(startDate.getDate() + 4);
+                    break;
+            }
+
+            fromInput.value = formatDate(startDate);
+            toInput.value = formatDate(endDate);
+            calculateDuration();
+        }
+
+        // Real-time Duration Calculation
+        function calculateDuration() {
+            const fromInput = document.getElementById('FromDate');
+            const toInput = document.getElementById('ToDate');
+            const durationText = document.getElementById('durationText');
+            const durationSubtext = document.getElementById('durationSubtext');
+            const workingDaysBadge = document.getElementById('workingDaysBadge');
+            const dateRangeError = document.getElementById('dateRangeError');
+            const submitBtn = document.getElementById('btnSubmitLeave');
+
+            if (!fromInput || !toInput || !fromInput.value || !toInput.value) return;
+
+            const fromDate = new Date(fromInput.value + 'T00:00:00');
+            const toDate = new Date(toInput.value + 'T00:00:00');
+
+            if (toDate < fromDate) {
+                dateRangeError.classList.remove('d-none');
+                durationText.textContent = "Invalid date range";
+                durationSubtext.textContent = "End date is earlier than start date.";
+                workingDaysBadge.className = "badge bg-danger rounded-pill px-3 py-2";
+                workingDaysBadge.textContent = "Error";
+                if (submitBtn) submitBtn.disabled = true;
+                return;
+            }
+
+            dateRangeError.classList.add('d-none');
+            if (submitBtn) submitBtn.disabled = false;
+
+            // Total calendar days
+            const diffTime = Math.abs(toDate - fromDate);
+            const totalCalendarDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+            // Calculate working days (skip Sat = 6, Sun = 0)
+            let workingDays = 0;
+            let weekendDays = 0;
+            let cur = new Date(fromDate);
+            while (cur <= toDate) {
+                const day = cur.getDay();
+                if (day === 0 || day === 6) {
+                    weekendDays++;
+                } else {
+                    workingDays++;
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+
+            // Options for formatting
+            const opt = { month: 'short', day: 'numeric', year: 'numeric' };
+            const fromStr = fromDate.toLocaleDateString(undefined, opt);
+            const toStr = toDate.toLocaleDateString(undefined, opt);
+
+            if (totalCalendarDays === 1) {
+                durationText.textContent = `1 Day (${fromStr})`;
+                durationSubtext.textContent = workingDays === 1 ? "Standard working day." : "Falls on a weekend.";
+            } else {
+                durationText.textContent = `${totalCalendarDays} Total Days (${fromStr} - ${toStr})`;
+                durationSubtext.textContent = weekendDays > 0 ? `Includes ${workingDays} working days and ${weekendDays} weekend days.` : "All selected days are standard working days.";
+            }
+
+            workingDaysBadge.className = "badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold";
+            workingDaysBadge.textContent = `${workingDays} Working ${workingDays === 1 ? 'Day' : 'Days'}`;
+        }
+
+        // Fast Reason Suggestion Chips
+        function insertReason(text) {
+            const textarea = document.getElementById('ReasonTextarea');
+            if (!textarea) return;
+
+            if (textarea.value.trim() === '') {
+                textarea.value = text;
+            } else {
+                textarea.value = textarea.value.trim() + '. ' + text;
+            }
+            textarea.focus();
+            updateCharCount();
+        }
+
+        // Live Character Counter
+        function updateCharCount() {
+            const textarea = document.getElementById('ReasonTextarea');
+            const counter = document.getElementById('reasonCharCount');
+            if (!textarea || !counter) return;
+
+            const len = textarea.value.length;
+            counter.textContent = `${len} / 500 characters`;
+            if (len >= 480) {
+                counter.className = "text-danger small fw-bold";
+            } else {
+                counter.className = "text-muted small";
+            }
+        }
+
+        // Form Reset
+        function resetLeaveForm() {
+            setTimeout(() => {
+                applyPreset('today');
+                syncTypeCardsFromSelect('');
+                updateCharCount();
+            }, 50);
+        }
+
+        // Form Submit Loading State
+        document.getElementById('leaveApplicationForm')?.addEventListener('submit', function (e) {
+            const fromInput = document.getElementById('FromDate');
+            const toInput = document.getElementById('ToDate');
+            const reasonInput = document.getElementById('ReasonTextarea');
+            const typeInput = document.getElementById('LeaveTypeSelect');
+
+            if (fromInput && toInput) {
+                const from = new Date(fromInput.value);
+                const to = new Date(toInput.value);
+                if (to < from) {
+                    e.preventDefault();
+                    document.getElementById('dateRangeError')?.classList.remove('d-none');
+                    return false;
+                }
+            }
+
+            if (!typeInput.value || !reasonInput.value.trim()) {
+                // Let HTML5 validation handle missing required fields
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitLeave');
+            const spinner = document.getElementById('btnSubmitSpinner');
+            const icon = document.getElementById('btnSubmitIcon');
+            const btnText = document.getElementById('btnSubmitText');
+
+            if (btn) {
+                btn.disabled = true;
+                if (spinner) spinner.classList.remove('d-none');
+                if (icon) icon.classList.add('d-none');
+                if (btnText) btnText.textContent = 'Submitting Request...';
+            }
+        });
+
+        // Initialize on DOM ready
+        document.addEventListener('DOMContentLoaded', function () {
+            const fromInput = document.getElementById('FromDate');
+            const toInput = document.getElementById('ToDate');
+            const reasonTextarea = document.getElementById('ReasonTextarea');
+            const leaveTypeSelect = document.getElementById('LeaveTypeSelect');
+
+            fromInput?.addEventListener('change', calculateDuration);
+            toInput?.addEventListener('change', calculateDuration);
+            reasonTextarea?.addEventListener('input', updateCharCount);
+
+            // Initial calculations
+            calculateDuration();
+            updateCharCount();
+
+            if (leaveTypeSelect && leaveTypeSelect.value) {
+                syncTypeCardsFromSelect(leaveTypeSelect.value);
+            }
+        });
+    </script>
+}

@@ -1,134 +1,327 @@
-﻿@model IEnumerable<HRMS.Entities.Employee>
+@model IEnumerable<HRMS.Entities.Employee>
+@inject HRMS.DAL.HRMSDbContext DbContext
 
-<div class="container mt-5">
+@{
+    ViewData["Title"] = "Employees";
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="fw-bold">Employee List</h2>
-        <a asp-action="Create" class="btn btn-success rounded-3 px-3">
-            + Add New Employee
-        </a>
+    int currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
+    int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
+    string searchParam = ViewBag.Search as string ?? "";
+
+    int totalEmployeesCount = 0;
+    List<HRMS.Entities.Department> allDepartments = new();
+
+    try
+    {
+        totalEmployeesCount = DbContext.Employees.Count();
+        allDepartments = DbContext.Departments.OrderBy(d => d.DepartmentName).ToList();
+    }
+    catch
+    {
+        totalEmployeesCount = Model?.Count() ?? 0;
+    }
+}
+
+@functions {
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "EM";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+            return parts[0].Length >= 2 ? parts[0].Substring(0, 2).ToUpper() : parts[0].ToUpper();
+        return $"{parts[0][0]}{parts[^1][0]}".ToUpper();
+    }
+}
+
+<div class="container-fluid px-lg-4 py-4">
+
+    <!-- 🔹 HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Employee Directory</h3>
+            <p class="text-muted small mb-0">Total @totalEmployeesCount registered employees across all departments.</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary px-3 py-2 rounded-3 shadow-sm small fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i> Add Employee
+            </a>
+        </div>
     </div>
 
-    <!-- Search -->
-    <form method="get" class="d-flex mb-3">
-        <input type="text" name="search" value="@ViewBag.Search"
-               class="form-control me-2"
-               placeholder="Search by name, email, role..." />
+    <!-- 🔹 ALERTS -->
+    @{
+        var successMsg = TempData["success"] ?? TempData["Success"];
+        var errorMsg = TempData["error"] ?? TempData["Error"];
+    }
 
-        <button type="submit" class="btn btn-primary">Search</button>
-    </form>
+    @if (successMsg != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+            <div>@successMsg</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
-    <!-- Table -->
-    <div class="card shadow rounded-4">
-        <div class="card-body p-0">
+    @if (errorMsg != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 p-3 rounded-3 mb-3 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
+            <div>@errorMsg</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
-            <table class="table table-hover table-bordered mb-0" id="employeeTable">
-                <thead class="table-dark text-center">
+    <!-- 🔹 SIMPLE SEARCH & FILTER BAR -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light">
+        <div class="card-body p-3">
+            <form method="get" asp-action="Index" class="row g-2 align-items-end">
+                <input type="hidden" name="page" value="1" />
+
+                <!-- Search Input -->
+                <div class="col-12 col-md-5">
+                    <label class="form-label small fw-semibold text-muted mb-1">Search</label>
+                    <input type="text"
+                           id="employeeSearchInput"
+                           name="search"
+                           value="@searchParam"
+                           class="form-control form-control-sm"
+                           placeholder="Search by name, email, role, phone..." />
+                </div>
+
+                <!-- Department Filter -->
+                <div class="col-6 col-md-4">
+                    <label class="form-label small fw-semibold text-muted mb-1">Department</label>
+                    <select id="departmentFilter" class="form-select form-select-sm" onchange="filterTableRows()">
+                        <option value="all">All Departments</option>
+                        @foreach (var dept in allDepartments)
+                        {
+                            <option value="@dept.DepartmentName.ToLower()">@dept.DepartmentName</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-6 col-md-3 text-end d-flex gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-primary btn-sm px-3">
+                        <i class="bi bi-search me-1"></i> Search
+                    </button>
+                    <a href="@Url.Action("Index", new { page = 1 })" class="btn btn-outline-secondary btn-sm px-3" onclick="resetLiveFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🔹 EMPLOYEE TABLE -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white">
+        <div class="table-responsive">
+            <table class="table align-middle table-hover mb-0" id="employeeDirectoryTable">
+                <thead class="table-light text-muted small text-uppercase">
                     <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Department</th>
-                        
-                        <th>Role</th>
-                        <th>Join Date</th>
-                        <th style="width:180px;">Actions</th>
+                        <th class="ps-3 py-3" style="width: 60px;">#</th>
+                        <th class="py-3" style="width: 250px;">Employee</th>
+                        <th class="py-3" style="width: 160px;">Department</th>
+                        <th class="py-3" style="width: 120px;">Role</th>
+                        <th class="py-3" style="width: 140px;">Phone</th>
+                        <th class="py-3" style="width: 140px;">Join Date</th>
+                        <th class="pe-3 py-3 text-center" style="width: 180px;">Actions</th>
                     </tr>
                 </thead>
-
-                <tbody>
+                <tbody id="employeeTableBody">
                     @if (Model != null && Model.Any())
                     {
-                        foreach (var item in Model)
+                        int index = ((currentPage - 1) * 5) + 1;
+                        @foreach (var item in Model)
                         {
-                            <tr>
-                                <td>@item.Name</td>
-                                <td>@item.Email</td>
-                                <td>@item.Phone</td>
+                            var deptName = item.Department != null ? item.Department.DepartmentName : "Unassigned";
+                            var deptLower = deptName.ToLower();
 
-                                <td>
-                                    @(item.Department != null ? item.Department.DepartmentName : "N/A")
+                            <tr class="employee-row"
+                                data-dept="@deptLower"
+                                data-name="@item.Name.ToLower()"
+                                data-email="@item.Email.ToLower()"
+                                data-role="@(item.Role?.ToLower() ?? "")"
+                                data-phone="@(item.Phone?.ToLower() ?? "")">
+
+                                <td class="ps-3 text-muted small">@index</td>
+
+                                <!-- Employee Name & Email -->
+                                <td class="py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(item.ProfileImagePath))
+                                        {
+                                            <img src="@Url.Content(item.ProfileImagePath)"
+                                                 alt="@item.Name"
+                                                 class="rounded-circle object-fit-cover border flex-shrink-0"
+                                                 style="width: 36px; height: 36px;"
+                                                 onerror="this.onerror=null; this.src='/images/default.png';" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary-subtle text-primary fw-bold flex-shrink-0"
+                                                 style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                                @GetInitials(item.Name)
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="fw-semibold text-dark small">@item.Name</div>
+                                            <div class="text-muted tiny">@item.Email</div>
+                                        </div>
+                                    </div>
                                 </td>
 
+                                <!-- Department -->
+                                <td class="small text-dark">
+                                    @deptName
+                                </td>
+
+                                <!-- Role -->
                                 <td>
-                                    <span class="badge bg-info text-dark px-3 py-2">
-                                        @item.Role
+                                    <span class="badge bg-light text-dark border px-2.5 py-1 small">
+                                        @(item.Role ?? "Employee")
                                     </span>
                                 </td>
 
-                                <td>@item.JoinDate.ToString("dd-MM-yyyy")</td>
+                                <!-- Phone -->
+                                <td class="small text-muted">
+                                    @item.Phone
+                                </td>
 
-                                <td class="text-center">
+                                <!-- Join Date -->
+                                <td class="small text-dark">
+                                    @item.JoinDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="pe-3 text-center">
                                     <div class="d-flex justify-content-center gap-1">
-
-                                        <a asp-action="Details" asp-route-id="@item.EmployeeId"
-                                               class="btn btn-sm btn-info">
-                                            View
+                                        <a asp-action="Details" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-outline-secondary px-2 py-1" title="View">
+                                            <i class="bi bi-eye"></i> View
                                         </a>
-
-                                        <a asp-action="Edit" asp-route-id="@item.EmployeeId"
-                                               class="btn btn-sm btn-primary">
-                                            Edit
+                                        <a asp-action="Edit" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-outline-primary px-2 py-1" title="Edit">
+                                            <i class="bi bi-pencil"></i> Edit
                                         </a>
-
-                                        <a asp-action="Delete" asp-route-id="@item.EmployeeId"
-                                               class="btn btn-sm btn-danger"
-                                               onclick="return confirm('Are you sure you want to delete this employee?');">
-                                            Delete
+                                        <a asp-controller="QR" asp-action="Generate" asp-route-id="@item.EmployeeId" target="_blank" class="btn btn-sm btn-outline-success px-2 py-1" title="QR">
+                                            <i class="bi bi-qr-code"></i> QR
                                         </a>
-                                        <a asp-controller="QR"
-                                           asp-action="Generate"
-                                           asp-route-id="@item.EmployeeId"
-                                           target="_blank"
-                                           class="btn btn-success btn-sm">
-
-                                            <i class="bi bi-qr-code"></i>
-                                            QR
+                                        <a asp-action="Delete" asp-route-id="@item.EmployeeId" class="btn btn-sm btn-outline-danger px-2 py-1" title="Delete" onclick="return confirm('Are you sure you want to delete @item.Name?');">
+                                            <i class="bi bi-trash"></i>
                                         </a>
-
                                     </div>
                                 </td>
                             </tr>
+                            index++;
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-3">
-                                No employees found
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-people fs-2 text-secondary mb-2 d-block opacity-50"></i>
+                                <span class="fw-semibold small">No employees found.</span>
+                                @if (!string.IsNullOrEmpty(searchParam))
+                                {
+                                    <div class="mt-2">
+                                        <a href="@Url.Action("Index", new { page = 1 })" class="btn btn-sm btn-outline-primary">Clear Search</a>
+                                    </div>
+                                }
                             </td>
                         </tr>
                     }
                 </tbody>
             </table>
-
         </div>
-    </div>
 
-    <!-- Pagination -->
-    <div class="d-flex justify-content-center mt-4">
-        @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
-        {
-            <a class="btn btn-sm @(i == (int)ViewBag.CurrentPage ? "btn-primary" : "btn-outline-primary") me-1"
-                   href="@Url.Action("Index", new { page = i, search = ViewBag.Search })">
-                @i
-            </a>
-        }
+        <!-- Filter-Empty notice -->
+        <div id="noFilterMatchMessage" class="text-center py-4 d-none">
+            <span class="text-muted small">No employees match your selected filter criteria.</span>
+        </div>
+
+        <!-- 🔹 PAGINATION & FOOTER -->
+        <div class="card-footer bg-white border-top py-2 px-3 d-flex justify-content-between align-items-center small text-muted">
+            <span>Showing Page <strong class="text-dark">@currentPage</strong> of <strong class="text-dark">@Math.Max(1, totalPages)</strong> (Total: <strong class="text-dark">@totalEmployeesCount</strong>)</span>
+
+            @if (totalPages > 1)
+            {
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = currentPage - 1, search = searchParam })">&laquo;</a>
+                        </li>
+                        @for (int p = 1; p <= totalPages; p++)
+                        {
+                            <li class="page-item @(p == currentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = p, search = searchParam })">@p</a>
+                            </li>
+                        }
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = currentPage + 1, search = searchParam })">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
     </div>
 
 </div>
 
+<!-- 🔹 SCRIPTS -->
 @section Scripts {
     <script>
-        document.getElementById("searchBox").addEventListener("keyup", function () {
-            let value = this.value.toLowerCase();
-            let rows = document.querySelectorAll("#employeeTable tbody tr");
+        function filterTableRows() {
+            const searchVal = (document.getElementById('employeeSearchInput')?.value || '').toLowerCase().trim();
+            const selectedDept = (document.getElementById('departmentFilter')?.value || 'all').toLowerCase();
+
+            const rows = document.querySelectorAll('.employee-row');
+            let visibleCount = 0;
 
             rows.forEach(row => {
-                let text = row.innerText.toLowerCase();
-                row.style.display = text.includes(value) ? "" : "none";
+                const name = row.getAttribute('data-name') || '';
+                const email = row.getAttribute('data-email') || '';
+                const role = row.getAttribute('data-role') || '';
+                const phone = row.getAttribute('data-phone') || '';
+                const dept = row.getAttribute('data-dept') || '';
+
+                const matchesDept = (selectedDept === 'all') || (dept === selectedDept);
+                const matchesSearch = !searchVal ||
+                    name.includes(searchVal) ||
+                    email.includes(searchVal) ||
+                    role.includes(searchVal) ||
+                    phone.includes(searchVal) ||
+                    dept.includes(searchVal);
+
+                if (matchesDept && matchesSearch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
             });
+
+            const emptyMsg = document.getElementById('noFilterMatchMessage');
+            if (emptyMsg) {
+                if (visibleCount === 0 && rows.length > 0) {
+                    emptyMsg.classList.remove('d-none');
+                } else {
+                    emptyMsg.classList.add('d-none');
+                }
+            }
+        }
+
+        document.getElementById('employeeSearchInput')?.addEventListener('input', function () {
+            filterTableRows();
         });
+
+        function resetLiveFilters() {
+            const deptFilter = document.getElementById('departmentFilter');
+            if (deptFilter) deptFilter.value = 'all';
+
+            const searchInput = document.getElementById('employeeSearchInput');
+            if (searchInput) searchInput.value = '';
+
+            filterTableRows();
+        }
     </script>
 }

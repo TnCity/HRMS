@@ -1,251 +1,760 @@
-﻿
 @model List<HRMS.web.Models.PerformanceVM>
+@using HRMS.Entities
 
+@{
+    ViewData["Title"] = "Individual Performance Report";
+    var selectedEmp = ViewBag.SelectedEmployee as Employee;
+    var latest = ViewBag.LatestPerformance as HRMS.web.Models.PerformanceVM;
+    var allEmployees = ViewBag.Employees as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var monthlyData = ViewBag.MonthlyData as List<HRMS.web.Models.PerformanceVM> ?? Model ?? new List<HRMS.web.Models.PerformanceVM>();
+
+    double avgScore = ViewBag.AverageScore != null ? Convert.ToDouble(ViewBag.AverageScore) : 0;
+    int totalTasks = ViewBag.TotalTasks != null ? Convert.ToInt32(ViewBag.TotalTasks) : 0;
+    int totalLeaves = ViewBag.TotalLeaves != null ? Convert.ToInt32(ViewBag.TotalLeaves) : 0;
+    int highestScore = ViewBag.HighestScore != null ? Convert.ToInt32(ViewBag.HighestScore) : 0;
+}
 
 <style>
-    body {
-        background: #e2e8f0;
+    .performance-hero-card {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+    .performance-hero-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981);
+    }
+    .metric-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #edf2f7;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.75rem;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+        border: 3px solid #ffffff;
+    }
+    .avatar-img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border: 3px solid #ffffff;
+    }
+    .star-rating i {
+        font-size: 1.1rem;
+        margin-right: 2px;
+    }
+    .chart-pill-btn {
+        border-radius: 20px;
+        font-size: 0.8rem;
+        padding: 4px 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .badge-score-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+    .table-custom tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-custom tbody tr:hover {
+        background-color: #f8fafc !important;
+    }
+    @@media print {
+        .no-print {
+            display: none !important;
+        }
+        body {
+            background: #ffffff !important;
+        }
+        .card, .performance-hero-card, .metric-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
     }
 </style>
 
-<div class="container mt-4">
+<div class="container-fluid px-lg-4 py-4">
 
-    <!-- 🔹 HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold">👤 Individual Performance Report</h3>
-
-        <form method="get">
-            <select name="empId" class="form-select shadow-sm"
-                    onchange="this.form.submit()"
-                    style="width:250px;">
-                <option value="">-- Select Employee --</option>
-
-                @foreach (var emp in ViewBag.Employees)
-                {
-                    <option value="@emp.Id"
-                            selected="@(Context.Request.Query["empId"] == emp.Id.ToString() ? "selected" : null)">
-                        @emp.Name
-                    </option>
-                }
-            </select>
-        </form>
+    <!-- 🔹 BREADCRUMB & HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom gap-2 no-print">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb mb-0 small text-muted">
+                    <li class="breadcrumb-item"><a href="/Admin/Dashboard" class="text-decoration-none text-muted">Admin Console</a></li>
+                    <li class="breadcrumb-item"><a href="/Reports/ManageReports" class="text-decoration-none text-muted">Analytics & Reports</a></li>
+                    <li class="breadcrumb-item active text-primary fw-semibold" aria-current="page">Individual Performance</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold text-dark mb-1">👤 Individual Performance Analytics</h3>
+            <p class="text-muted small mb-0">Track detailed employee productivity scores, task velocity, leave deductions, and month-over-month performance trends.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="/Reports/PerformanceReport" class="btn btn-outline-primary btn-sm px-3 rounded-3">
+                <i class="bi bi-people me-1"></i> All Employees Performance
+            </a>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 rounded-3" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print / PDF
+            </button>
+        </div>
     </div>
 
-    @if (Model.Any())
-    {
-        <!-- 🔹 SUMMARY CARD -->
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-body text-center">
-
-                <div class="row">
-
-                    <div class="col-md-3">
-                        <div class="p-3 rounded bg-primary text-white">
-                            <h6>Tasks</h6>
-                            <h3>@Model.First().TasksCompleted</h3>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="p-3 rounded bg-danger text-white">
-                            <h6>Leaves</h6>
-                            <h3>@Model.First().LeavesTaken</h3>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="p-3 rounded bg-success text-white">
-                            <h6>Score</h6>
-                            <h3>@Model.First().ProductivityScore</h3>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="p-3 rounded bg-dark text-white">
-                            <h6>Status</h6>
-                            <h5>@Model.First().Status</h5>
-                        </div>
-                    </div>
-
+    <!-- 🔹 EMPLOYEE SELECTOR TOOLBAR -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-light no-print">
+        <div class="card-body p-3">
+            <form method="get" id="empSelectForm" class="row g-2 align-items-end">
+                <div class="col-12 col-md-6 col-lg-5">
+                    <label class="form-label small fw-semibold text-muted mb-1">
+                        <i class="bi bi-person-badge me-1"></i> Select Employee to Review
+                    </label>
+                    <select name="empId" class="form-select form-select-sm fw-medium shadow-none" onchange="this.form.submit()">
+                        <option value="">-- Choose Employee --</option>
+                        @foreach (var emp in allEmployees)
+                        {
+                            bool isSelected = Context.Request.Query["empId"] == emp.Id.ToString();
+                            <option value="@emp.Id" selected="@(isSelected ? "selected" : null)">
+                                @emp.Name (@emp.Code) - @emp.Department
+                            </option>
+                        }
+                    </select>
                 </div>
 
+                <div class="col-12 col-md-6 col-lg-7 text-md-end d-flex align-items-center justify-content-md-end gap-2 mt-3 mt-md-0">
+                    <span class="badge bg-white text-secondary border px-3 py-2 small shadow-sm">
+                        <i class="bi bi-database me-1 text-primary"></i> Live Auto-Generated Performance Data
+                    </span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any() && selectedEmp != null)
+    {
+        string empInitials = !string.IsNullOrEmpty(selectedEmp.Name)
+            ? string.Join("", selectedEmp.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => s[0])).ToUpper()
+            : "EM";
+
+        int currentScore = latest?.ProductivityScore ?? 0;
+        int currentRating = latest?.Rating ?? 1;
+        string currentStatus = latest?.Status ?? "Average";
+        string statusBadgeClass = currentStatus == "Good" ? "bg-success-subtle text-success border border-success-subtle"
+                                : currentStatus == "Average" ? "bg-warning-subtle text-warning border border-warning-subtle"
+                                : "bg-danger-subtle text-danger border border-danger-subtle";
+
+        <!-- 🔹 HERO EMPLOYEE PROFILE BANNER -->
+        <div class="performance-hero-card p-4 mb-4">
+            <div class="row align-items-center g-3">
+                <div class="col-12 col-md-auto text-center text-md-start">
+                    @if (!string.IsNullOrEmpty(selectedEmp.ProfileImagePath))
+                    {
+                        <img src="@selectedEmp.ProfileImagePath" alt="@selectedEmp.Name" class="avatar-img" />
+                    }
+                    else
+                    {
+                        <div class="avatar-circle bg-primary-subtle text-primary">
+                            @empInitials
+                        </div>
+                    }
+                </div>
+
+                <div class="col-12 col-md text-center text-md-start">
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1">
+                        <h4 class="fw-bold text-dark mb-0">@selectedEmp.Name</h4>
+                        <span class="badge bg-light text-dark border font-monospace px-2 py-1 small">
+                            @(selectedEmp.EmployeeCode.HasValue ? $"EMP-{selectedEmp.EmployeeCode.Value:D3}" : $"EMP-{selectedEmp.EmployeeId:D3}")
+                        </span>
+                        <span class="badge @statusBadgeClass px-3 py-1">
+                            @currentStatus Performer
+                        </span>
+                    </div>
+
+                    <div class="text-muted small mb-2">
+                        <span class="fw-semibold text-secondary">@(selectedEmp.Designation ?? selectedEmp.Role ?? "Staff Member")</span>
+                        <span class="mx-2">•</span>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            @(selectedEmp.Department?.DepartmentName ?? "General Department")
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-3 small text-muted">
+                        <div><i class="bi bi-envelope text-primary me-1"></i> @selectedEmp.Email</div>
+                        <div><i class="bi bi-telephone text-success me-1"></i> @(selectedEmp.Phone ?? "N/A")</div>
+                        <div><i class="bi bi-calendar-event text-info me-1"></i> Joined: @selectedEmp.JoinDate.ToString("MMM yyyy")</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-auto text-center text-md-end border-start-md ps-md-4">
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Overall Rating Level</div>
+                    <div class="star-rating text-warning mb-1">
+                        @for (int s = 1; s <= 5; s++)
+                        {
+                            if (s <= currentRating)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-star text-muted opacity-25"></i>
+                            }
+                        }
+                        <span class="fw-bold text-dark ms-1">(@currentRating.0)</span>
+                    </div>
+                    <small class="text-muted d-block">Based on latest month metrics</small>
+                </div>
             </div>
         </div>
 
-        <!-- 🔹 TABLE -->
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-header text-white fw-semibold"
-                 style="background: linear-gradient(45deg, #343a40, #212529);">
-                Performance Details
+        <!-- 🔹 KEY PERFORMANCE INDICATORS (KPI STRIP) -->
+        <div class="row g-3 mb-4">
+            <!-- 1. Current Month Productivity Score -->
+            <div class="col-6 col-xl-3">
+                <div class="metric-card p-3 h-100 border-start border-4 border-primary">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="text-muted small fw-semibold text-uppercase">Current Score</span>
+                        <div class="d-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-3" style="width: 36px; height: 36px;">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                    </div>
+                    <div class="fs-2 fw-bold text-dark mb-1">
+                        @currentScore <span class="fs-6 fw-normal text-muted">pts</span>
+                    </div>
+                    <div class="small">
+                        @if (latest?.ScoreDelta > 0)
+                        {
+                            <span class="text-success fw-semibold"><i class="bi bi-arrow-up-right"></i> +@latest.ScoreDelta pts</span>
+                            <span class="text-muted ms-1">vs prev month</span>
+                        }
+                        else if (latest?.ScoreDelta < 0)
+                        {
+                            <span class="text-danger fw-semibold"><i class="bi bi-arrow-down-right"></i> @latest.ScoreDelta pts</span>
+                            <span class="text-muted ms-1">vs prev month</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Stable performance</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Total Tasks Completed -->
+            <div class="col-6 col-xl-3">
+                <div class="metric-card p-3 h-100 border-start border-4 border-success">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="text-muted small fw-semibold text-uppercase">Tasks Output</span>
+                        <div class="d-flex align-items-center justify-content-center bg-success-subtle text-success rounded-3" style="width: 36px; height: 36px;">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                    </div>
+                    <div class="fs-2 fw-bold text-dark mb-1">
+                        @(latest?.TasksCompleted ?? 0) <span class="fs-6 fw-normal text-muted">tasks</span>
+                    </div>
+                    <div class="text-muted small">
+                        <span class="text-success fw-semibold">+@((latest?.TasksCompleted ?? 0) * 10) pts</span> earned this month
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Approved Leaves & Impact -->
+            <div class="col-6 col-xl-3">
+                <div class="metric-card p-3 h-100 border-start border-4 border-danger">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="text-muted small fw-semibold text-uppercase">Leaves Logged</span>
+                        <div class="d-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-3" style="width: 36px; height: 36px;">
+                            <i class="bi bi-calendar-x"></i>
+                        </div>
+                    </div>
+                    <div class="fs-2 fw-bold text-dark mb-1">
+                        @(latest?.LeavesTaken ?? 0) <span class="fs-6 fw-normal text-muted">days</span>
+                    </div>
+                    <div class="text-muted small">
+                        <span class="text-danger fw-semibold">-@((latest?.LeavesTaken ?? 0) * 2) pts</span> penalty deduction
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Multi-Month Average Score -->
+            <div class="col-6 col-xl-3">
+                <div class="metric-card p-3 h-100 border-start border-4 border-info">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="text-muted small fw-semibold text-uppercase">Avg Score</span>
+                        <div class="d-flex align-items-center justify-content-center bg-info-subtle text-info rounded-3" style="width: 36px; height: 36px;">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                    </div>
+                    <div class="fs-2 fw-bold text-dark mb-1">
+                        @avgScore <span class="fs-6 fw-normal text-muted">pts</span>
+                    </div>
+                    <div class="text-muted small">
+                        Peak: <span class="fw-semibold text-dark">@highestScore pts</span> over @Model.Count months
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔹 INTERACTIVE GRAPH & EVALUATION SECTION -->
+        <div class="row g-4 mb-4">
+            <!-- Main Trend Chart (8 cols) -->
+            <div class="col-12 col-xl-8">
+                <div class="card border-0 shadow-sm rounded-3 h-100 bg-white">
+                    <div class="card-header bg-white border-bottom py-3 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0">📈 Performance & Productivity Trend</h6>
+                            <small class="text-muted">Monthly progression of productivity score, tasks velocity, and leave impact</small>
+                        </div>
+                        <div class="btn-group btn-group-sm no-print" role="group" aria-label="Chart Filter Toggle">
+                            <button type="button" class="btn btn-outline-primary active chart-pill-btn" onclick="updateChartType('all', this)">Combined</button>
+                            <button type="button" class="btn btn-outline-primary chart-pill-btn" onclick="updateChartType('score', this)">Score Only</button>
+                            <button type="button" class="btn btn-outline-primary chart-pill-btn" onclick="updateChartType('tasks_leaves', this)">Tasks & Leaves</button>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-3">
+                        <div style="position: relative; height: 320px; width: 100%;">
+                            <canvas id="performanceChartCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-light border-top py-2 px-3 d-flex flex-wrap justify-content-between align-items-center small text-muted">
+                        <div class="d-flex align-items-center gap-3">
+                            <span><span class="d-inline-block rounded-circle bg-primary me-1" style="width: 8px; height: 8px;"></span> Score (Y1)</span>
+                            <span><span class="d-inline-block rounded-circle bg-success me-1" style="width: 8px; height: 8px;"></span> Tasks Completed (Y2)</span>
+                            <span><span class="d-inline-block rounded-circle bg-danger me-1" style="width: 8px; height: 8px;"></span> Leaves Taken (Y2)</span>
+                        </div>
+                        <span><i class="bi bi-info-circle me-1"></i> Standard Target: 60+ Score</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Evaluation & Breakdown Card (4 cols) -->
+            <div class="col-12 col-xl-4">
+                <div class="card border-0 shadow-sm rounded-3 h-100 bg-white">
+                    <div class="card-header bg-white border-bottom py-3 px-3">
+                        <h6 class="fw-bold text-dark mb-0">🎯 Scoring & Criteria Guide</h6>
+                        <small class="text-muted">How the productivity score is calculated</small>
+                    </div>
+
+                    <div class="card-body p-3">
+                        <!-- Formula Box -->
+                        <div class="p-3 bg-light rounded-3 mb-3 border">
+                            <div class="small fw-bold text-secondary mb-1">FORMULA</div>
+                            <div class="font-monospace fw-bold text-primary small">
+                                Score = (Tasks × 10) - (Leaves × 2)
+                            </div>
+                        </div>
+
+                        <!-- Rating Tiers -->
+                        <div class="mb-3">
+                            <div class="small fw-bold text-dark mb-2">PERFORMANCE TIERS</div>
+                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom small">
+                                <span><i class="bi bi-star-fill text-warning me-1"></i> 80 - 100+ pts</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">5★ Excellent (Good)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom small">
+                                <span><i class="bi bi-star-fill text-warning me-1"></i> 60 - 79 pts</span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">4★ Proficient (Good)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom small">
+                                <span><i class="bi bi-star-fill text-warning me-1"></i> 40 - 59 pts</span>
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">3★ Moderate (Average)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-1 border-bottom small">
+                                <span><i class="bi bi-star-fill text-warning me-1"></i> 25 - 39 pts</span>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">2★ Developing (Poor)</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-1 small">
+                                <span><i class="bi bi-star-fill text-warning me-1"></i> &lt; 25 pts</span>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">1★ Needs Attention</span>
+                            </div>
+                        </div>
+
+                        <!-- Current Assessment Recommendation -->
+                        <div class="p-3 rounded-3 @(currentRating >= 4 ? "bg-success-subtle text-success border border-success-subtle" : currentRating == 3 ? "bg-warning-subtle text-warning border border-warning-subtle" : "bg-danger-subtle text-danger border border-danger-subtle")">
+                            <div class="fw-bold small mb-1">
+                                <i class="bi @(currentRating >= 4 ? "bi-check-circle-fill" : currentRating == 3 ? "bi-exclamation-circle-fill" : "bi-exclamation-triangle-fill") me-1"></i>
+                                Evaluation Summary
+                            </div>
+                            <div class="small opacity-90">
+                                @if (currentRating >= 4)
+                                {
+                                    <span>Consistently high task output and strong commitment. Ideal candidate for leadership tasks and merit awards.</span>
+                                }
+                                else if (currentRating == 3)
+                                {
+                                    <span>Consistent baseline delivery. Increasing task output by 2-3 tasks per month will elevate rating to Tier 4 (Good).</span>
+                                }
+                                else
+                                {
+                                    <span>Below expected output threshold. Recommend scheduling a 1-on-1 review to identify blockers and balance workload.</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔹 MONTHLY PERFORMANCE HISTORY TABLE -->
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h6 class="fw-bold text-dark mb-0">🗓️ Month-by-Month Performance History</h6>
+                    <small class="text-muted">Chronological audit of productivity scores, tasks, and attendance deductions</small>
+                </div>
+                <div class="text-muted small">
+                    Showing <span class="fw-bold text-dark">@Model.Count</span> recorded months
+                </div>
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover mb-0 text-center align-middle">
-                    <thead class="table-light">
+                <table class="table table-hover table-custom align-middle mb-0 text-center">
+                    <thead class="table-light text-muted small text-uppercase">
                         <tr>
-                            <th>Employee</th>
-                            <th>Tasks</th>
-                            <th>Leaves</th>
-                            <th>Score</th>
-                            <th>Rating</th>
-                            <th>Status</th>
+                            <th class="ps-3 text-start py-3" style="width: 160px;">Month / Period</th>
+                            <th class="py-3" style="width: 140px;">Tasks Output</th>
+                            <th class="py-3" style="width: 140px;">Leaves Taken</th>
+                            <th class="py-3" style="width: 160px;">Productivity Score</th>
+                            <th class="py-3" style="width: 130px;">MoM Change</th>
+                            <th class="py-3" style="width: 150px;">Rating</th>
+                            <th class="pe-3 text-end py-3" style="width: 120px;">Status</th>
                         </tr>
                     </thead>
-
                     <tbody>
-                        @foreach (var item in Model)
+                        @for (int i = Model.Count - 1; i >= 0; i--)
                         {
-                            string badge = item.Status == "Good" ? "success"
-                                         : item.Status == "Average" ? "warning"
-                                         : "danger";
+                            var item = Model[i];
+                            string rowBadge = item.Status == "Good" ? "bg-success-subtle text-success border border-success-subtle"
+                                            : item.Status == "Average" ? "bg-warning-subtle text-warning border border-warning-subtle"
+                                            : "bg-danger-subtle text-danger border border-danger-subtle";
 
                             <tr>
-                                <td class="fw-semibold">@item.EmployeeName</td>
-                                <td>@item.TasksCompleted</td>
-                                <td>@item.LeavesTaken</td>
-                                <td class="text-success fw-bold">@item.ProductivityScore</td>
-                                <td>@item.Rating ⭐</td>
+                                <td class="ps-3 text-start fw-semibold text-dark">
+                                    <i class="bi bi-calendar3 text-primary me-2"></i>
+                                    @(item.MonthName ?? $"{item.Month}/{item.Year}")
+                                    @if (i == Model.Count - 1)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1 small">Latest</span>
+                                    }
+                                </td>
                                 <td>
-                                    <span class="badge bg-@badge">@item.Status</span>
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                        <i class="bi bi-check2 me-1"></i>@item.TasksCompleted tasks (+@(item.TasksCompleted * 10))
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(item.LeavesTaken > 0 ? "bg-danger-subtle text-danger border border-danger-subtle" : "bg-light text-muted border") px-2 py-1">
+                                        <i class="bi bi-calendar-x me-1"></i>@item.LeavesTaken days (-@(item.LeavesTaken * 2))
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 6px; max-width: 80px;">
+                                            <div class="progress-bar @(item.ProductivityScore >= 60 ? "bg-success" : item.ProductivityScore >= 40 ? "bg-warning" : "bg-danger")"
+                                                 role="progressbar"
+                                                 style="width: @Math.Min(100, Math.Max(0, item.ProductivityScore))%"></div>
+                                        </div>
+                                        <span class="fw-bold text-dark small" style="min-width: 36px;">@item.ProductivityScore pts</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.ScoreDelta > 0)
+                                    {
+                                        <span class="text-success small fw-semibold">
+                                            <i class="bi bi-arrow-up-right"></i> +@item.ScoreDelta
+                                        </span>
+                                    }
+                                    else if (item.ScoreDelta < 0)
+                                    {
+                                        <span class="text-danger small fw-semibold">
+                                            <i class="bi bi-arrow-down-right"></i> @item.ScoreDelta
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="star-rating text-warning small">
+                                        @for (int s = 1; s <= 5; s++)
+                                        {
+                                            if (s <= item.Rating)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-star text-muted opacity-25"></i>
+                                            }
+                                        }
+                                        <span class="text-dark fw-bold ms-1">@item.Rating ⭐</span>
+                                    </div>
+                                </td>
+                                <td class="pe-3 text-end">
+                                    <span class="badge @rowBadge px-3 py-1">@item.Status</span>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
-        </div>
-
-        <!-- 🔹 CHART -->
-        <div class="card shadow-sm border-0">
-            <div class="card-header text-white fw-semibold"
-                 style="background: linear-gradient(45deg, #0d6efd, #6610f2);">
-                📊 Performance Trend
-            </div>
-
-            <div class="card-body">
-                <canvas id="empChart" height="100"></canvas>
+            <div class="card-footer bg-white border-top py-2 px-3 text-muted small d-flex justify-content-between">
+                <span>Calculated via PerformanceEngine</span>
+                <span>Verified Attendance & Completed Tasks Records</span>
             </div>
         </div>
     }
     else
     {
-        <div class="alert alert-info text-center shadow-sm">
-            Select an employee to view performance
+        <!-- 🔹 EMPTY STATE (NO EMPLOYEE SELECTED OR FOUND) -->
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <div class="mx-auto bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center mb-3"
+                 style="width: 76px; height: 76px; font-size: 2.2rem;">
+                <i class="bi bi-person-bounding-box"></i>
+            </div>
+            <h4 class="fw-bold text-dark mb-1">Select an Employee to View Performance</h4>
+            <p class="text-muted small mx-auto mb-4" style="max-width: 480px;">
+                Choose an employee from the dropdown above or pick one of the quick options below to examine their productivity scores, task completions, and visual trends.
+            </p>
+
+            @if (allEmployees.Any())
+            {
+                <div class="row g-2 justify-content-center" style="max-width: 600px; margin: 0 auto;">
+                    @foreach (var emp in allEmployees.Take(6))
+                    {
+                        <div class="col-6 col-sm-4">
+                            <a href="/Reports/IndividualPerformance?empId=@emp.Id" class="btn btn-outline-light text-dark border p-2 w-100 text-truncate rounded-3 text-start d-flex align-items-center gap-2 hover-shadow">
+                                <i class="bi bi-person-circle text-primary fs-5"></i>
+                                <div class="text-truncate">
+                                    <div class="fw-semibold small text-truncate">@emp.Name</div>
+                                    <div class="text-muted tiny">@emp.Department</div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
         </div>
     }
 
 </div>
 
-<!-- 🔹 Chart.js -->
+<!-- 🔹 CHART.JS SCRIPT -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-@if (Model.Any())
+@if (Model != null && Model.Any())
 {
-@* <script>
-    var data = @Html.Raw(Json.Serialize(ViewBag.MonthlyData));
+    <script>
+        const rawMonthlyData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyData));
 
-    var labels = data.map(x =>
-        new Date(x.year, x.month - 1).toLocaleString('default', { month: 'short' })
-    );
+        const chartLabels = rawMonthlyData.map(x => x.MonthName || (x.Month + "/" + x.Year));
+        const chartScores = rawMonthlyData.map(x => x.ProductivityScore);
+        const chartTasks = rawMonthlyData.map(x => x.TasksCompleted);
+        const chartLeaves = rawMonthlyData.map(x => x.LeavesTaken);
 
-    var tasks = data.map(x => x.tasksCompleted);
-    var leaves = data.map(x => x.leavesTaken);
-    var scores = data.map(x => x.score);
+        let performanceChartInstance = null;
+        let currentMode = "all";
 
-    new Chart(document.getElementById('empChart'), {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Tasks',
-                    data: tasks,
-                    borderColor: '#0d6efd',
-                    backgroundColor: 'rgba(13,110,253,0.1)',
-                    tension: 0.4
-                },
-                {
-                    label: 'Leaves',
-                    data: leaves,
-                    borderColor: '#dc3545',
-                    backgroundColor: 'rgba(220,53,69,0.1)',
-                    tension: 0.4
-                },
-                {
-                    label: 'Score',
-                    data: scores,
-                    borderColor: '#198754',
-                    backgroundColor: 'rgba(25,135,84,0.1)',
-                    yAxisID: 'y1',
-                    tension: 0.4
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            interaction: {
-                mode: 'index',
-                intersect: false
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: { display: true, text: 'Tasks / Leaves' }
-                },
-                y1: {
-                    beginAtZero: true,
-                    position: 'right',
-                    grid: { drawOnChartArea: false },
-                    title: { display: true, text: 'Score' }
-                }
-            }
+        document.addEventListener("DOMContentLoaded", function () {
+            renderPerformanceChart("all");
+        });
+
+        function updateChartType(mode, btn) {
+            currentMode = mode;
+            document.querySelectorAll(".chart-pill-btn").forEach(b => b.classList.remove("active"));
+            if (btn) btn.classList.add("active");
+            renderPerformanceChart(mode);
         }
-    });
-</script> *@
 
-<script>
-    var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.MonthlyData));
-
-    var labels = data.map(x =>
-        new Date(x.Year, x.Month - 1).toLocaleString('default', { month: 'short' })
-    );
-
-    var tasks = data.map(x => x.TasksCompleted);
-    var leaves = data.map(x => x.LeavesTaken);
-    var scores = data.map(x => x.Score);
-
-    new Chart(document.getElementById('empChart'), {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Tasks',
-                    data: tasks,
-                    borderColor: '#0d6efd',
-                    tension: 0.4
-                },
-                {
-                    label: 'Leaves',
-                    data: leaves,
-                    borderColor: '#dc3545',
-                    tension: 0.4
-                },
-                {
-                    label: 'Score',
-                    data: scores,
-                    borderColor: '#198754',
-                    yAxisID: 'y1',
-                    tension: 0.4
-                }
-            ]
-        },
-        options: {
-            scales: {
-                y: { beginAtZero: true },
-                y1: { beginAtZero: true, position: 'right' }
+        function renderPerformanceChart(mode) {
+            if (performanceChartInstance) {
+                performanceChartInstance.destroy();
             }
+
+            const ctx = document.getElementById("performanceChartCanvas").getContext("2d");
+
+            // Create gradient for score area
+            const scoreGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            scoreGradient.addColorStop(0, "rgba(79, 70, 229, 0.35)");
+            scoreGradient.addColorStop(1, "rgba(79, 70, 229, 0.0)");
+
+            let datasets = [];
+
+            if (mode === "all" || mode === "score") {
+                datasets.push({
+                    type: "line",
+                    label: "Productivity Score",
+                    data: chartScores,
+                    borderColor: "#4f46e5",
+                    backgroundColor: scoreGradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.35,
+                    pointBackgroundColor: "#4f46e5",
+                    pointBorderColor: "#ffffff",
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    yAxisID: "y"
+                });
+
+                // Target benchmark dashed line
+                datasets.push({
+                    type: "line",
+                    label: "Target Benchmark (60 pts)",
+                    data: chartLabels.map(() => 60),
+                    borderColor: "#94a3b8",
+                    borderWidth: 1.5,
+                    borderDash: [6, 6],
+                    pointRadius: 0,
+                    fill: false,
+                    yAxisID: "y"
+                });
+            }
+
+            if (mode === "all" || mode === "tasks_leaves") {
+                datasets.push({
+                    type: "bar",
+                    label: "Tasks Completed",
+                    data: chartTasks,
+                    backgroundColor: "#10b981",
+                    borderRadius: 6,
+                    barPercentage: 0.45,
+                    yAxisID: "y1"
+                });
+
+                datasets.push({
+                    type: "bar",
+                    label: "Leaves Taken",
+                    data: chartLeaves,
+                    backgroundColor: "#ef4444",
+                    borderRadius: 6,
+                    barPercentage: 0.45,
+                    yAxisID: "y1"
+                });
+            }
+
+            performanceChartInstance = new Chart(ctx, {
+                data: {
+                    labels: chartLabels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            labels: {
+                                boxWidth: 12,
+                                usePointStyle: true,
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: "rgba(15, 23, 42, 0.9)",
+                            titleFont: { family: "'Plus Jakarta Sans', sans-serif", size: 13, weight: "bold" },
+                            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 12 },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function (context) {
+                                    if (context.dataset.label.includes("Score")) {
+                                        return ` Productivity Score: ${context.parsed.y} pts`;
+                                    }
+                                    if (context.dataset.label.includes("Target")) {
+                                        return ` Benchmark: 60 pts`;
+                                    }
+                                    if (context.dataset.label.includes("Tasks")) {
+                                        return ` Tasks Completed: ${context.parsed.y} (${context.parsed.y * 10} pts)`;
+                                    }
+                                    if (context.dataset.label.includes("Leaves")) {
+                                        return ` Leaves Taken: ${context.parsed.y} (-${context.parsed.y * 2} pts)`;
+                                    }
+                                    return `${context.dataset.label}: ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: "500" }
+                            }
+                        },
+                        y: {
+                            type: "linear",
+                            position: "left",
+                            beginAtZero: true,
+                            max: Math.max(100, Math.max(...chartScores, 80) + 15),
+                            title: {
+                                display: true,
+                                text: "Productivity Score (pts)",
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                            },
+                            grid: {
+                                color: "rgba(226, 232, 240, 0.6)"
+                            },
+                            ticks: {
+                                stepSize: 20
+                            }
+                        },
+                        y1: {
+                            type: "linear",
+                            position: "right",
+                            beginAtZero: true,
+                            max: Math.max(10, Math.max(...chartTasks, ...chartLeaves, 5) + 3),
+                            grid: { display: false },
+                            title: {
+                                display: true,
+                                text: "Tasks & Leaves Count",
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                            },
+                            ticks: {
+                                stepSize: 2
+                            }
+                        }
+                    }
+                }
+            });
         }
-    });
-</script>
+    </script>
+}
 }
