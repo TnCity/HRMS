@@ -41,7 +41,8 @@ namespace HRMS.web.Controllers
         {
             if (ModelState.IsValid)
             {
-                model.CreatedDate = DateTime.Now;
+                //model.CreatedDate = DateTime.Now;
+                model.CreateDate = DateOnly.FromDateTime(DateTime.Now);
 
                 _context.ContactMessages.Add(model);
                 _context.SaveChanges();

@@ -54,6 +54,9 @@ builder.Services.Configure<ZoomSettings>(
 
 builder.Services.AddHttpClient<IZoomService, ZoomService>();
 
+builder.Services.AddScoped<PasswordResetRepository>();
+builder.Services.AddScoped<PasswordResetService>();
+
 
 // Session
 builder.Services.AddDistributedMemoryCache();
