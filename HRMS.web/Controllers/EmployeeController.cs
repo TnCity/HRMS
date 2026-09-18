@@ -12,11 +12,16 @@ namespace HRMS.web.Controllers
     {
         private readonly EmployeeService _service;
         private readonly HRMSDbContext _context;
+        private readonly PasswordResetService _passwordResetService;
+        private readonly EmailService _emailService;
 
-        public EmployeeController(EmployeeService service, HRMSDbContext context)
+        public EmployeeController(EmployeeService service, HRMSDbContext context, PasswordResetService passwordResetService,
+    EmailService emailService)
         {
             _service = service;
             _context = context;
+            _passwordResetService = passwordResetService;
+            _emailService = emailService;
         }
 
         // 🔒 Admin Login Check
@@ -297,6 +302,147 @@ namespace HRMS.web.Controllers
 
             return RedirectToAction("Index", "Home");
         }
+
+
+        //=========================== Forgot Password:=========================================
+
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                ViewBag.Message = "Please enter your email address.";
+                return View();
+            }
+
+            var employee = _service.GetByEmail(email);
+
+            // Don't reveal whether the email exists
+            if (employee != null)
+            {
+                var result =
+                    await _passwordResetService
+                        .GenerateResetTokenAsync(employee.EmployeeId);
+
+                string token = result.Token;
+
+                string resetLink =
+                    Url.Action(
+                        "ResetPassword",
+                        "Employee",
+                        new { token },
+                        Request.Scheme,
+                        Request.Host.ToUriComponent())!;
+
+                await _emailService.SendPasswordResetEmailAsync(
+                    employee.Email,
+                    employee.Name,
+                    resetLink);
+            }
+
+            ViewBag.Message =
+                "If an account exists with this email, " +
+                "a password reset link has been sent.";
+
+            return View();
+        }
+
+
+        // ========================== Reset Password:=========================================
+        [HttpGet]
+        public async Task<IActionResult> ResetPassword(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                ViewBag.Error = "Invalid password reset link.";
+                return View();
+            }
+
+            var employee =
+                await _passwordResetService
+                    .ValidateTokenAsync(token);
+
+            if (employee == null)
+            {
+                ViewBag.Error =
+                    "This password reset link is invalid or has expired.";
+
+                return View();
+            }
+
+            ViewBag.Token = token;
+
+            return View();
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(
+    string token,
+    string password,
+    string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                ViewBag.Error = "Please enter a new password.";
+                ViewBag.Token = token;
+
+                return View();
+            }
+
+            if (password != confirmPassword)
+            {
+                ViewBag.Error = "Passwords do not match.";
+                ViewBag.Token = token;
+
+                return View();
+            }
+
+            if (password.Length < 8)
+            {
+                ViewBag.Error =
+                    "Password must contain at least 8 characters.";
+
+                ViewBag.Token = token;
+
+                return View();
+            }
+
+            bool result =
+                await _passwordResetService
+                    .ResetPasswordAsync(token, password);
+
+            if (!result)
+            {
+                ViewBag.Error =
+                    "This password reset link is invalid or has expired.";
+
+                return View();
+            }
+
+            TempData["SuccessMessage"] =
+                "Password reset successfully. Please login.";
+
+            return RedirectToAction("Login");
+        }
+
+
+
+
+
+
+
+
+
+
 
         // ====================== CHANGE PASSWORD ======================
         public IActionResult ChangePassword(int id)

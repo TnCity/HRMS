@@ -37,6 +37,8 @@ namespace HRMS.DAL
         public DbSet<InterviewResult> InterviewResults { get; set; }
         public DbSet<Holiday> Holidays { get; set; }
         public DbSet<MeetingRoom> Meetings { get; set; }
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+
 
 
 
@@ -79,6 +81,13 @@ namespace HRMS.DAL
                 .WithMany()
                 .HasForeignKey(t => t.EmployeeId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            //passwordReset
+            modelBuilder.Entity<PasswordResetToken>()
+            .HasOne(x => x.Employee)
+            .WithMany()
+            .HasForeignKey(x => x.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
