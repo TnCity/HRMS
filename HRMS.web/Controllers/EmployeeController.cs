@@ -304,7 +304,7 @@ namespace HRMS.web.Controllers
         }
 
 
-        //=========================== Forgot Password:=========================================
+        //=========================== Forgot Password:============================
 
         [HttpGet]
         public IActionResult ForgotPassword()
