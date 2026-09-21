@@ -386,9 +386,9 @@ namespace HRMS.web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ResetPassword(
-    string token,
-    string password,
-    string confirmPassword)
+        string token,
+        string password,
+        string confirmPassword)
         {
             if (string.IsNullOrWhiteSpace(password))
             {

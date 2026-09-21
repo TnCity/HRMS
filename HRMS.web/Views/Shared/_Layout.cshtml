@@ -68,6 +68,12 @@
                                 <i class="bi bi-shield-check"></i> Privacy
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link hrms-nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Careers" ? "active" : "")"
+                               asp-controller="Job" asp-action="">
+                                <i class="bi bi-shield-check"></i> Careers
+                            </a>
+                        </li>
                     </ul>
 
                     <!-- RIGHT ACTIONS -->

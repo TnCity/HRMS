@@ -1,176 +1,322 @@
-﻿@model HRMS.web.Models.ApplicationVM
+@model HRMS.web.Models.ApplicationVM
 
 @{
-    ViewData["Title"] = "Apply Job";
+    ViewData["Title"] = "Apply for Position";
     var job = ViewData["Job"] as HRMS.Entities.Job;
+    bool isExpired = job != null && (job.LastDate < DateTime.Now || job.Status == "Expired");
 }
-@if (((HRMS.Entities.Job)ViewData["Job"]).LastDate < DateTime.Now)
-{
-    <div class="alert alert-danger">
-        The application period for this job has expired.
-    </div>
 
-    <a asp-controller="Job"
-           asp-action="Index"
-           class="btn btn-secondary">
-        Back to Jobs
-    </a>
-}
-else
-{
-    <!-- Application Form Here -->
+<div class="container-fluid px-lg-4 py-3">
 
-    <div class="container py-5">
+    <!-- 🔹 BREADCRUMB NAVIGATION -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0 py-2 px-3 bg-white rounded-pill shadow-sm border small" style="width: fit-content;">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index" class="text-muted text-decoration-none">
+                    <i class="bi bi-house-door me-1"></i> Home
+                </a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="Job" asp-action="Index" class="text-muted text-decoration-none">Careers</a>
+            </li>
+            @if (job != null)
+            {
+                <li class="breadcrumb-item">
+                    <a asp-controller="Job" asp-action="Details" asp-route-id="@job.JobId" class="text-muted text-decoration-none">
+                        @job.Title
+                    </a>
+                </li>
+            }
+            <li class="breadcrumb-item active fw-semibold text-primary" aria-current="page">
+                Apply Now
+            </li>
+        </ol>
+    </nav>
 
-        <div class="row justify-content-center">
+    @if (isExpired)
+    {
+        <!-- 🔹 EXPIRED STATE -->
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white my-4">
+            <div class="py-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger mb-3"
+                     style="width: 72px; height: 72px;">
+                    <i class="bi bi-calendar-x fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-2">Application Period Closed</h3>
+                <p class="text-muted mb-4 col-md-6 mx-auto">
+                    The deadline for <strong>@job?.Title</strong> has passed on <strong>@job?.LastDate.ToString("dd MMMM yyyy")</strong> and we are no longer accepting new submissions for this role.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-controller="Job" asp-action="Index" class="btn btn-primary rounded-pill px-4">
+                        <i class="bi bi-briefcase me-1"></i> Explore Other Openings
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- 🔹 2-COLUMN APPLY LAYOUT -->
+        <div class="row g-4">
 
-            <div class="col-lg-8">
-
-                <!-- Job Card -->
-                <div class="card shadow-lg border-0 rounded-4 mb-4 overflow-hidden">
-
-                    <div class="bg-primary text-white p-4">
-                        <h2 class="fw-bold mb-1">@job?.Title</h2>
-                        <p class="mb-0">
-                            <i class="bi bi-building"></i>
-                            @job?.Department
-                        </p>
-                    </div>
-
-                    <div class="card-body p-4">
-
-                        <div class="row mb-4">
-
-                            <div class="col-md-6 mb-3">
-                                <div class="border rounded-3 p-3 bg-light">
-                                    <small class="text-muted">Location</small>
-                                    <h6 class="mb-0">@job?.Location</h6>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <div class="border rounded-3 p-3 bg-light">
-                                    <small class="text-muted">Experience</small>
-                                    <h6 class="mb-0">@job?.ExperienceRequired Years</h6>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <div class="border rounded-3 p-3 bg-light">
-                                    <small class="text-muted">Salary</small>
-                                    <h6 class="mb-0">₹ @job?.SalaryRange</h6>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <div class="border rounded-3 p-3 bg-light">
-                                    <small class="text-muted">Last Date</small>
-                                    <h6 class="mb-0">
-                                        @job?.LastDate.ToString("dd MMM yyyy")
-                                    </h6>
-                                </div>
-                            </div>
-
+            <!-- LEFT COLUMN: Sticky Job Overview Sidebar (col-lg-4) -->
+            <div class="col-lg-4">
+                <div class="sticky-top" style="top: 85px; z-index: 10;">
+                    
+                    <!-- Job Snapshot Card -->
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
+                        <div class="p-4 text-white"
+                             style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);">
+                            <span class="badge px-3 py-1 rounded-pill mb-2 fw-semibold"
+                                  style="background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 0.75rem;">
+                                <i class="bi bi-building me-1"></i> @job?.Department
+                            </span>
+                            <h4 class="fw-bold text-white mb-1">
+                                @job?.Title
+                            </h4>
+                            <span class="text-white-50 small">Job ID: #@job?.JobId</span>
                         </div>
 
-                        <hr />
+                        <div class="p-4">
+                            <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
+                                Position Highlights
+                            </h6>
 
-                        <h4 class="fw-bold mb-4 text-primary">
-                            Application Form
-                        </h4>
+                            <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+                                <li class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center text-danger"
+                                         style="width: 36px; height: 36px; background: #fee2e2; flex-shrink: 0;">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Location</small>
+                                        <span class="fw-semibold text-dark small">@(string.IsNullOrEmpty(job?.Location) ? "Remote / On-site" : job?.Location)</span>
+                                    </div>
+                                </li>
 
-                        @if (!ViewData.ModelState.IsValid)
+                                <li class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center text-primary"
+                                         style="width: 36px; height: 36px; background: #e0e7ff; flex-shrink: 0;">
+                                        <i class="bi bi-briefcase-fill"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Required Experience</small>
+                                        <span class="fw-semibold text-dark small">@(string.IsNullOrEmpty(job?.ExperienceRequired) ? "Not specified" : job?.ExperienceRequired + " Years")</span>
+                                    </div>
+                                </li>
+
+                                <li class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center text-success"
+                                         style="width: 36px; height: 36px; background: #dcfce7; flex-shrink: 0;">
+                                        <i class="bi bi-cash-stack"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Salary Offer</small>
+                                        <span class="fw-semibold text-success small">@(string.IsNullOrEmpty(job?.SalaryRange) ? "Competitive" : "₹ " + job?.SalaryRange)</span>
+                                    </div>
+                                </li>
+
+                                <li class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center text-warning"
+                                         style="width: 36px; height: 36px; background: #fef3c7; flex-shrink: 0;">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Last Date to Apply</small>
+                                        <span class="fw-semibold text-dark small">@job?.LastDate.ToString("dd MMM yyyy")</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Security / Trust Notice -->
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white d-flex flex-row align-items-center gap-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-success"
+                             style="width: 40px; height: 40px; background: #dcfce7; flex-shrink: 0;">
+                            <i class="bi bi-shield-check fs-5"></i>
+                        </div>
+                        <div class="small">
+                            <strong class="d-block text-dark">Confidential & Secure</strong>
+                            <span class="text-muted" style="font-size: 0.78rem;">Your resume and information are reviewed exclusively by our HR team.</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Application Form (col-lg-8) -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
+                    
+                    <!-- Form Header -->
+                    <div class="p-4 p-md-5 border-bottom bg-light bg-opacity-50">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2" style="font-size: 0.78rem;">
+                                    Candidate Application Form
+                                </span>
+                                <h3 class="fw-bold text-dark mb-1">Apply for @job?.Title</h3>
+                                <p class="text-muted small mb-0">Please fill in your details accurately. Fields marked with <span class="text-danger">*</span> are mandatory.</p>
+                            </div>
+                            <div class="rounded-circle d-flex align-items-center justify-content-center text-primary"
+                                 style="width: 48px; height: 48px; background: #e0e7ff;">
+                                <i class="bi bi-person-lines-fill fs-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+
+                        <!-- Global Errors Summary -->
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
                         {
-                            <div class="alert alert-danger rounded-3">
-                                <div asp-validation-summary="All"></div>
+                            <div class="alert alert-danger rounded-3 shadow-sm mb-4">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                                    <strong class="text-danger">Please correct the following errors:</strong>
+                                </div>
+                                <div asp-validation-summary="All" class="small mb-0"></div>
                             </div>
                         }
 
-                        <form asp-action="Apply"
-                              method="post"
-                              enctype="multipart/form-data">
+                        <form asp-action="Apply" method="post" enctype="multipart/form-data" id="applicationForm">
+                            
+                            <!-- 1. PERSONAL INFORMATION -->
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-primary text-uppercase mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+                                    <i class="bi bi-person-fill"></i> 1. Personal Information
+                                </h6>
 
-                            <div class="row">
+                                <div class="row g-3">
+                                    
+                                    <!-- Full Name -->
+                                    <div class="col-md-6">
+                                        <label asp-for="Name" class="form-label fw-semibold small text-dark">
+                                            Full Name <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-1 rounded-start-3 text-muted">
+                                                <i class="bi bi-person"></i>
+                                            </span>
+                                            <input asp-for="Name" class="form-control rounded-end-3 py-2" placeholder="e.g. John Doe" />
+                                        </div>
+                                        <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
+                                    </div>
 
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Full Name
+                                    <!-- Email -->
+                                    <div class="col-md-6">
+                                        <label asp-for="ApplicantEmail" class="form-label fw-semibold small text-dark">
+                                            Email Address <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-1 rounded-start-3 text-muted">
+                                                <i class="bi bi-envelope"></i>
+                                            </span>
+                                            <input asp-for="ApplicantEmail" class="form-control rounded-end-3 py-2" placeholder="e.g. john@example.com" />
+                                        </div>
+                                        <span asp-validation-for="ApplicantEmail" class="text-danger small d-block mt-1"></span>
+                                    </div>
+
+                                    <!-- Phone -->
+                                    <div class="col-md-6">
+                                        <label asp-for="Phone" class="form-label fw-semibold small text-dark">
+                                            Phone Number <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-1 rounded-start-3 text-muted">
+                                                <i class="bi bi-telephone"></i>
+                                            </span>
+                                            <input asp-for="Phone" class="form-control rounded-end-3 py-2" placeholder="e.g. 9876543210" />
+                                        </div>
+                                        <span asp-validation-for="Phone" class="text-danger small d-block mt-1"></span>
+                                    </div>
+
+                                    <!-- Experience -->
+                                    <div class="col-md-6">
+                                        <label asp-for="Experience" class="form-label fw-semibold small text-dark">
+                                            Total Experience (Years) <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light border-1 rounded-start-3 text-muted">
+                                                <i class="bi bi-award"></i>
+                                            </span>
+                                            <input asp-for="Experience" class="form-control rounded-end-3 py-2" placeholder="e.g. 2.5 or 3 Years" />
+                                        </div>
+                                        <span asp-validation-for="Experience" class="text-danger small d-block mt-1"></span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <hr class="my-4" style="border-color: #f1f5f9;" />
+
+                            <!-- 2. PROFESSIONAL SKILLS -->
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-primary text-uppercase mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+                                    <i class="bi bi-tools"></i> 2. Skills & Capabilities
+                                </h6>
+
+                                <div class="mb-3">
+                                    <label asp-for="Skills" class="form-label fw-semibold small text-dark">
+                                        Key Technical Skills <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Skills" class="form-control rounded-3 py-2"
+                                           placeholder="e.g. C#, ASP.NET Core, SQL Server, Entity Framework, Azure, JavaScript" />
+                                    <span asp-validation-for="Skills" class="text-danger small d-block mt-1"></span>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">Separate multiple skills with commas.</small>
+                                </div>
+                            </div>
+
+                            <hr class="my-4" style="border-color: #f1f5f9;" />
+
+                            <!-- 3. RESUME & DOCUMENTS -->
+                            <div class="mb-4">
+                                <h6 class="fw-bold text-primary text-uppercase mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+                                    <i class="bi bi-file-earmark-arrow-up"></i> 3. Resume & Documents
+                                </h6>
+
+                                <!-- Resume Upload Dropzone Box -->
+                                <div class="mb-3">
+                                    <label asp-for="ResumeFile" class="form-label fw-semibold small text-dark">
+                                        Upload Resume / CV <span class="text-danger">*</span>
                                     </label>
 
-                                    <input asp-for="Name"
-                                           class="form-control form-control-lg rounded-3" />
+                                    <div class="p-4 border border-2 border-dashed rounded-4 text-center bg-light position-relative"
+                                         style="border-color: #cbd5e1 !important; transition: all 0.2s;">
+                                        <i class="bi bi-cloud-arrow-up text-primary fs-1 d-block mb-2"></i>
+                                        <h6 class="fw-bold text-dark mb-1">Choose your resume file</h6>
+                                        <p class="text-muted small mb-3">Accepted formats: <strong>PDF, DOC, DOCX</strong> (Max 5MB)</p>
 
-                                    <span asp-validation-for="Name"
-                                          class="text-danger"></span>
+                                        <input asp-for="ResumeFile" type="file" id="resumeFileInput"
+                                               class="form-control" accept=".pdf,.doc,.docx"
+                                               style="max-width: 320px; margin: 0 auto;" />
+                                    </div>
+                                    <span asp-validation-for="ResumeFile" class="text-danger small d-block mt-1"></span>
                                 </div>
 
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Email Address
+                                <!-- Cover Letter -->
+                                <div class="mb-3">
+                                    <label asp-for="CoverLetter" class="form-label fw-semibold small text-dark">
+                                        Cover Letter <span class="text-muted fw-normal">(Optional)</span>
                                     </label>
-
-                                    <input asp-for="ApplicantEmail"
-                                           class="form-control form-control-lg rounded-3" />
-
-                                    <span asp-validation-for="ApplicantEmail"
-                                          class="text-danger"></span>
-                                </div>
-
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Phone Number
-                                    </label>
-
-                                    <input asp-for="Phone"
-                                           class="form-control form-control-lg rounded-3" />
-                                </div>
-
-                                <div class="col-md-6 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Experience
-                                    </label>
-
-                                    <input asp-for="Experience"
-                                           class="form-control form-control-lg rounded-3" />
-                                </div>
-
-                                <div class="col-12 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Skills
-                                    </label>
-
-                                    <input asp-for="Skills"
-                                           class="form-control form-control-lg rounded-3"
-                                           placeholder="ASP.NET Core, SQL, C#, Azure..." />
-                                </div>
-
-                                <div class="col-12 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Upload Resume
-                                    </label>
-
-                                    <input asp-for="ResumeFile"
-                                           type="file"
-                                           class="form-control form-control-lg rounded-3" />
-                                </div>
-
-                                <div class="col-12 mb-4">
-                                    <label class="form-label fw-semibold">
-                                        Cover Letter
-                                    </label>
-
-                                    <textarea asp-for="CoverLetter"
-                                              rows="5"
-                                              class="form-control rounded-3"
-                                              placeholder="Tell us why you're suitable for this role..."></textarea>
+                                    <textarea asp-for="CoverLetter" rows="4" class="form-control rounded-3"
+                                              placeholder="Tell us why you are a great fit for this position..."></textarea>
+                                    <span asp-validation-for="CoverLetter" class="text-danger small d-block mt-1"></span>
                                 </div>
 
                             </div>
 
-                            <div class="d-grid mt-3">
-                                <button type="submit"
-                                        class="btn btn-primary btn-lg rounded-3 shadow-sm">
-                                    Submit Application
+                            <!-- SUBMIT BUTTONS -->
+                            <div class="pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+                                <a asp-controller="Job" asp-action="Details" asp-route-id="@job?.JobId"
+                                   class="btn btn-outline-secondary rounded-pill px-4 py-2 order-2 order-sm-1">
+                                    <i class="bi bi-arrow-left me-1"></i> Back to Details
+                                </a>
+
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-3 fw-bold shadow-sm d-inline-flex align-items-center gap-2 order-1 order-sm-2 w-100 w-sm-auto"
+                                        style="background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%); border: none;">
+                                    <i class="bi bi-send-fill"></i> Submit Application
                                 </button>
                             </div>
 
@@ -178,14 +324,15 @@ else
 
                     </div>
                 </div>
-
             </div>
+
         </div>
-    </div>
-}
+    }
+
+</div>
 
 @section Scripts {
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-}
+}
