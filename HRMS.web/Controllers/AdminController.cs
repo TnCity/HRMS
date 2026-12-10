@@ -110,6 +110,7 @@ namespace HRMS.web.Controllers
 
         //--------------------------test--------------------------
 
+        [HttpPost]
         public IActionResult Login(Admin model)
         {
             if (!ModelState.IsValid)
@@ -127,13 +128,13 @@ namespace HRMS.web.Controllers
             bool isValidPassword = false;
 
             // ✅ Check if password is hashed
-            if (admin.Password.StartsWith("AQAAAA"))
+            if (!string.IsNullOrEmpty(admin.Password) && admin.Password.StartsWith("AQAAAA"))
             {
                 // Verify hashed password
                 var result = _passwordHasher.VerifyHashedPassword(
                     admin,
                     admin.Password,
-                    model.Password
+                    model.Password ?? string.Empty
                 );
 
                 isValidPassword = result == PasswordVerificationResult.Success;
@@ -141,21 +142,21 @@ namespace HRMS.web.Controllers
             else
             {
                 // Old plain text password support
-                isValidPassword = admin.Password == model.Password;
+                isValidPassword = !string.IsNullOrEmpty(admin.Password) && admin.Password == model.Password;
 
                 // Optional: auto convert old password to hashed
                 if (isValidPassword)
                 {
-                    admin.Password = _passwordHasher.HashPassword(admin, model.Password);
+                    admin.Password = _passwordHasher.HashPassword(admin, model.Password!);
                     _context.SaveChanges();
                 }
             }
 
             if (isValidPassword)
             {
-                HttpContext.Session.SetString("Admin", admin.EmailId);
+                HttpContext.Session.SetString("Admin", admin.EmailId ?? string.Empty);
 
-                HttpContext.Session.SetString("Role", admin.Role);
+                HttpContext.Session.SetString("Role", admin.Role ?? "Admin");
 
 
                 return RedirectToAction("Dashboard");
