@@ -1,0 +1,72 @@
+name: HRMS CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+env:
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore HRMS.web.slnx
+
+      - name: Build
+        run: dotnet build HRMS.web/HRMS.web.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore
+
+      - name: Publish
+        run: dotnet publish HRMS.web/HRMS.web.csproj --configuration ${{ env.BUILD_CONFIGURATION }} --no-build --output ./publish
+
+      - name: Zip published files
+        shell: pwsh
+        run: Compress-Archive -Path ./publish/* -DestinationPath ./hrmsApp.zip -Force
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drop
+          path: ./hrmsApp.zip
+
+  # --- UNCOMMENT AND CONFIGURE ONCE YOU CHOOSE YOUR NEW HOST ---
+  # deploy:
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Download Artifact
+  #       uses: actions/download-artifact@v4
+  #       with:
+  #         name: drop
+  #
+  #     # Option A: Deploy to Windows IIS / Shared Hosting via FTP/FTPS
+  #     - name: Deploy via FTP
+  #       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+  #       with:
+  #         server: ${{ secrets.FTP_SERVER }}
+  #         username: ${{ secrets.FTP_USERNAME }}
+  #         password: ${{ secrets.FTP_PASSWORD }}
+  #         local-dir: ./
+  #
+  #     # Option B: Deploy to Linux VPS via SSH/SCP
+  #     - name: Copy zip to VPS
+  #       uses: appleboy/scp-action@v0.1.7
+  #       with:
+  #         host: ${{ secrets.VPS_HOST }}
+  #         username: ${{ secrets.VPS_USER }}
+  #         key: ${{ secrets.VPS_SSH_KEY }}
+  #         source: "hrmsApp.zip"
+  #         target: "/var/www/hrms"

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using HRMS.BLL.AI;
 using HRMS.BLL.Services;
 using HRMS.DAL;
 using HRMS.DAL.Repositories;
@@ -53,6 +54,14 @@ builder.Services.Configure<ZoomSettings>(
     builder.Configuration.GetSection("ZoomSettings"));
 
 builder.Services.AddHttpClient<IZoomService, ZoomService>();
+
+builder.Services.Configure<NvidiaAISettings>(
+    builder.Configuration.GetSection("NvidiaAISettings"));
+
+builder.Services.AddHttpClient<INvidiaAIService, NvidiaAIService>(client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(3);
+});
 
 builder.Services.AddScoped<PasswordResetRepository>();
 builder.Services.AddScoped<PasswordResetService>();

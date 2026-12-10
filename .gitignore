@@ -28,3 +28,6 @@ packages/
 *.pdb
 *.dll
 *.exe
+
+# Local development settings with secrets
+**/appsettings.Development.json

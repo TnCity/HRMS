@@ -1,51 +1,51 @@
-trigger:
-- main
+# trigger:
+# - main
 
-pool:
-  vmImage: 'windows-latest'
+# pool:
+#   vmImage: 'windows-latest'
 
-variables:
-  buildConfiguration: 'Release'
+# variables:
+#   buildConfiguration: 'Release'
 
-steps:
+# steps:
 
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '9.0.x'
+# - task: UseDotNet@2
+#   inputs:
+#     packageType: 'sdk'
+#     version: '9.0.x'
 
-- task: DotNetCoreCLI@2
-  displayName: Restore
-  inputs:
-    command: 'restore'
-    projects: '**/*.csproj'
+# - task: DotNetCoreCLI@2
+#   displayName: Restore
+#   inputs:
+#     command: 'restore'
+#     projects: '**/*.csproj'
 
-- task: DotNetCoreCLI@2
-  displayName: Build
-  inputs:
-    command: 'build'
-    projects: '**/HRMS.web.csproj'
-    arguments: '--configuration $(buildConfiguration)'
+# - task: DotNetCoreCLI@2
+#   displayName: Build
+#   inputs:
+#     command: 'build'
+#     projects: '**/HRMS.web.csproj'
+#     arguments: '--configuration $(buildConfiguration)'
 
-- task: DotNetCoreCLI@2
-  displayName: Publish
-  inputs:
-    command: 'publish'
-    publishWebProjects: false
-    projects: '**/HRMS.web.csproj'
-    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
-    zipAfterPublish: true
+# - task: DotNetCoreCLI@2
+#   displayName: Publish
+#   inputs:
+#     command: 'publish'
+#     publishWebProjects: false
+#     projects: '**/HRMS.web.csproj'
+#     arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+#     zipAfterPublish: true
 
-- task: PublishBuildArtifacts@1
-  displayName: Publish Artifact
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'drop'
+# - task: PublishBuildArtifacts@1
+#   displayName: Publish Artifact
+#   inputs:
+#     PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+#     ArtifactName: 'drop'
 
-- task: AzureWebApp@1
-  displayName: 'Deploy to Azure App Service'
-  inputs:
-    azureSubscription: 'AzureServiceConnection'
-    appType: 'webApp'
-    appName: 'hrmsApp'
-    package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
+# - task: AzureWebApp@1
+#   displayName: 'Deploy to Azure App Service'
+#   inputs:
+#     azureSubscription: 'AzureServiceConnection'
+#     appType: 'webApp'
+#     appName: 'hrmsApp'
+#     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'

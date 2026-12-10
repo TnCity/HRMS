@@ -1,15 +1,16 @@
-﻿using HRMS.DAL;
+﻿using HRMS.BLL.AI;
+using HRMS.DAL;
 using Microsoft.AspNetCore.Mvc;
 
 public class AIController : Controller
 {
-    private readonly OllamaService _ollama;
+    private readonly INvidiaAIService _nvidiaAI;
     private readonly HRMSDbContext _context;
 
-    public AIController(HRMSDbContext context)
+    public AIController(HRMSDbContext context, INvidiaAIService nvidiaAI)
     {
         _context = context;
-        _ollama = new OllamaService();
+        _nvidiaAI = nvidiaAI;
     }
 
     public IActionResult Index()
@@ -109,10 +110,10 @@ public class AIController : Controller
                     answer = string.Join("<br/>", holidays);
                 }
 
-                // Fallback to Ollama
+                // Fallback to NVIDIA AI
                 else
                 {
-                    answer = await _ollama.AskAsync(question);
+                    answer = await _nvidiaAI.AskAsync(question);
                 }
             }
         }
