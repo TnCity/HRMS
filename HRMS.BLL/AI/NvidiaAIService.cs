@@ -1,7 +1,15 @@
+using System.IO.Pipelines;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
+using HRMS.BLL.MCP;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace HRMS.BLL.AI
 {
@@ -12,13 +20,29 @@ namespace HRMS.BLL.AI
 
     public class NvidiaAIService : INvidiaAIService
     {
+        private const int MaxToolCallRounds = 5;
+
         private readonly HttpClient _httpClient;
         private readonly NvidiaAISettings _settings;
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IOptions<McpServerOptions> _mcpServerOptions;
+        private readonly IMcpExecutionContext _executionContext;
+        private readonly ILoggerFactory _loggerFactory;
 
-        public NvidiaAIService(HttpClient httpClient, IOptions<NvidiaAISettings> options)
+        public NvidiaAIService(
+            HttpClient httpClient,
+            IOptions<NvidiaAISettings> options,
+            IServiceProvider serviceProvider,
+            IOptions<McpServerOptions> mcpServerOptions,
+            IMcpExecutionContext executionContext,
+            ILoggerFactory loggerFactory)
         {
             _httpClient = httpClient;
             _settings = options.Value;
+            _serviceProvider = serviceProvider;
+            _mcpServerOptions = mcpServerOptions;
+            _executionContext = executionContext;
+            _loggerFactory = loggerFactory;
         }
 
         public async Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
@@ -33,30 +57,174 @@ namespace HRMS.BLL.AI
                     "NVIDIA API key is not configured. Set NvidiaAISettings:ApiKey in appsettings or the NVIDIA_API_KEY environment variable.");
             }
 
-            var endpoint = $"{_settings.BaseUrl.TrimEnd('/')}/chat/completions";
+            var clientToServer = new Pipe();
+            var serverToClient = new Pipe();
+            using var serverCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-            var requestPayload = new NvidiaChatRequest
+            await using var serverTransport = new StreamServerTransport(
+                clientToServer.Reader.AsStream(),
+                serverToClient.Writer.AsStream(),
+                "hrms-inproc",
+                _loggerFactory);
+
+            await using var mcpServer = McpServer.Create(
+                serverTransport,
+                _mcpServerOptions.Value,
+                _loggerFactory,
+                _serviceProvider);
+
+            var serverTask = mcpServer.RunAsync(serverCts.Token);
+
+            var clientTransport = new StreamClientTransport(
+                clientToServer.Writer.AsStream(),
+                serverToClient.Reader.AsStream(),
+                _loggerFactory);
+
+            McpClient? mcpClient = null;
+            try
             {
-                Model = _settings.Model,
-                Messages = new List<NvidiaChatMessage>
+                mcpClient = await McpClient.CreateAsync(
+                    clientTransport,
+                    loggerFactory: _loggerFactory,
+                    cancellationToken: cancellationToken);
+
+                var mcpTools = await mcpClient.ListToolsAsync(cancellationToken: cancellationToken);
+                var toolDefinitions = mcpTools
+                    .Select(t => new NvidiaToolDefinition
+                    {
+                        Type = "function",
+                        Function = new NvidiaFunctionDefinition
+                        {
+                            Name = t.Name,
+                            Description = t.Description,
+                            Parameters = JToken.Parse(t.JsonSchema.GetRawText())
+                        }
+                    })
+                    .ToList();
+
+                var scopeDescription = _executionContext.IsAdmin
+                    ? "Admin (full organization access)"
+                    : _executionContext.EmployeeId.HasValue
+                        ? $"Employee ID {_executionContext.EmployeeId.Value} (self-scoped for personal records)"
+                        : "Guest / unauthenticated";
+
+                var messages = new List<NvidiaChatMessage>
                 {
+                    new NvidiaChatMessage
+                    {
+                        Role = "system",
+                        Content =
+                            "You are the HRMS AI Assistant. Use the available HRMS MCP tools whenever the user asks about employees, departments, attendance, leave requests, holidays, open jobs, tasks, or scheduled meetings. Never invent database numbers or records. If a tool returns an authorization error, explain clearly what role or login is required. Current caller scope: " +
+                            scopeDescription
+                    },
                     new NvidiaChatMessage
                     {
                         Role = "user",
                         Content = prompt
                     }
-                },
-                Temperature = _settings.Temperature,
-                TopP = _settings.TopP,
-                MaxTokens = _settings.MaxTokens,
-                ChatTemplateKwargs = new NvidiaChatTemplateKwargs
-                {
-                    EnableThinking = _settings.EnableThinking
-                },
-                ReasoningBudget = _settings.ReasoningBudget,
-                Stream = true
-            };
+                };
 
+                var endpoint = $"{_settings.BaseUrl.TrimEnd('/')}/chat/completions";
+
+                for (var round = 0; round < MaxToolCallRounds; round++)
+                {
+                    var requestPayload = new NvidiaChatRequest
+                    {
+                        Model = _settings.Model,
+                        Messages = messages,
+                        Temperature = _settings.Temperature,
+                        TopP = _settings.TopP,
+                        MaxTokens = _settings.MaxTokens,
+                        ChatTemplateKwargs = new NvidiaChatTemplateKwargs
+                        {
+                            EnableThinking = _settings.EnableThinking
+                        },
+                        ReasoningBudget = _settings.ReasoningBudget,
+                        Tools = toolDefinitions.Count > 0 ? toolDefinitions : null,
+                        ToolChoice = toolDefinitions.Count > 0 ? "auto" : null,
+                        Stream = false
+                    };
+
+                    var responseMessage = await SendChatCompletionAsync(
+                        endpoint,
+                        apiKey,
+                        requestPayload,
+                        cancellationToken);
+
+                    if (responseMessage?.ToolCalls == null || responseMessage.ToolCalls.Count == 0)
+                    {
+                        return responseMessage?.Content
+                            ?? responseMessage?.ReasoningContent
+                            ?? string.Empty;
+                    }
+
+                    messages.Add(new NvidiaChatMessage
+                    {
+                        Role = "assistant",
+                        Content = responseMessage.Content,
+                        ToolCalls = responseMessage.ToolCalls
+                    });
+
+                    foreach (var toolCall in responseMessage.ToolCalls)
+                    {
+                        var toolOutput = await InvokeMcpToolAsync(mcpClient, toolCall, cancellationToken);
+                        messages.Add(new NvidiaChatMessage
+                        {
+                            Role = "tool",
+                            ToolCallId = toolCall.Id,
+                            Name = toolCall.Function.Name,
+                            Content = toolOutput
+                        });
+                    }
+                }
+
+                // Final pass without tools if max tool rounds were reached
+                var finalPayload = new NvidiaChatRequest
+                {
+                    Model = _settings.Model,
+                    Messages = messages,
+                    Temperature = _settings.Temperature,
+                    TopP = _settings.TopP,
+                    MaxTokens = _settings.MaxTokens,
+                    ChatTemplateKwargs = new NvidiaChatTemplateKwargs
+                    {
+                        EnableThinking = _settings.EnableThinking
+                    },
+                    ReasoningBudget = _settings.ReasoningBudget,
+                    Stream = false
+                };
+
+                var finalMessage = await SendChatCompletionAsync(endpoint, apiKey, finalPayload, cancellationToken);
+                return finalMessage?.Content ?? finalMessage?.ReasoningContent ?? string.Empty;
+            }
+            finally
+            {
+                if (mcpClient != null)
+                {
+                    await mcpClient.DisposeAsync();
+                }
+
+                await clientToServer.Writer.CompleteAsync();
+                await serverToClient.Writer.CompleteAsync();
+                serverCts.Cancel();
+
+                try
+                {
+                    await serverTask;
+                }
+                catch (OperationCanceledException)
+                {
+                    // Expected on shutdown of in-memory MCP server
+                }
+            }
+        }
+
+        private async Task<NvidiaChatDelta?> SendChatCompletionAsync(
+            string endpoint,
+            string apiKey,
+            NvidiaChatRequest requestPayload,
+            CancellationToken cancellationToken)
+        {
             var json = JsonConvert.SerializeObject(requestPayload);
 
             using var requestMessage = new HttpRequestMessage(HttpMethod.Post, endpoint)
@@ -78,12 +246,12 @@ namespace HRMS.BLL.AI
             }
 
             var mediaType = response.Content.Headers.ContentType?.MediaType;
-            if (string.Equals(mediaType, "application/json", StringComparison.OrdinalIgnoreCase))
+            if (!requestPayload.Stream ||
+                string.Equals(mediaType, "application/json", StringComparison.OrdinalIgnoreCase))
             {
                 var rawJson = await response.Content.ReadAsStringAsync(cancellationToken);
                 var singleResponse = JsonConvert.DeserializeObject<NvidiaChatStreamChunk>(rawJson);
-                var msg = singleResponse?.Choices?.FirstOrDefault()?.Message;
-                return msg?.Content ?? msg?.ReasoningContent ?? string.Empty;
+                return singleResponse?.Choices?.FirstOrDefault()?.Message;
             }
 
             var contentBuilder = new StringBuilder();
@@ -124,10 +292,51 @@ namespace HRMS.BLL.AI
                 }
             }
 
-            return contentBuilder.Length > 0
-                ? contentBuilder.ToString()
-                : reasoningBuilder.ToString();
+            return new NvidiaChatDelta
+            {
+                Content = contentBuilder.Length > 0 ? contentBuilder.ToString() : null,
+                ReasoningContent = reasoningBuilder.Length > 0 ? reasoningBuilder.ToString() : null
+            };
+        }
+
+        private static async Task<string> InvokeMcpToolAsync(
+            McpClient mcpClient,
+            NvidiaToolCall toolCall,
+            CancellationToken cancellationToken)
+        {
+            Dictionary<string, object?>? args = null;
+            if (!string.IsNullOrWhiteSpace(toolCall.Function.Arguments))
+            {
+                try
+                {
+                    args = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object?>>(
+                        toolCall.Function.Arguments);
+                }
+                catch (System.Text.Json.JsonException ex)
+                {
+                    return $"{{\"error\": \"Invalid tool arguments JSON: {ex.Message}\"}}";
+                }
+            }
+
+            try
+            {
+                var result = await mcpClient.CallToolAsync(
+                    toolCall.Function.Name,
+                    args,
+                    cancellationToken: cancellationToken);
+
+                var texts = result.Content
+                    .OfType<TextContentBlock>()
+                    .Select(b => b.Text)
+                    .Where(t => !string.IsNullOrEmpty(t));
+
+                var joined = string.Join("\n", texts);
+                return string.IsNullOrEmpty(joined) ? "{}" : joined;
+            }
+            catch (Exception ex)
+            {
+                return $"{{\"error\": \"{ex.Message.Replace("\"", "'")}\"}}";
+            }
         }
     }
 }
-

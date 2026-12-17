@@ -15,6 +15,9 @@ namespace HRMS.BLL.AI
 
         [JsonProperty("message")]
         public NvidiaChatDelta? Message { get; set; }
+
+        [JsonProperty("finish_reason")]
+        public string? FinishReason { get; set; }
     }
 
     public class NvidiaChatDelta
@@ -24,6 +27,8 @@ namespace HRMS.BLL.AI
 
         [JsonProperty("reasoning_content")]
         public string? ReasoningContent { get; set; }
+
+        [JsonProperty("tool_calls")]
+        public List<NvidiaToolCall>? ToolCalls { get; set; }
     }
 }
-

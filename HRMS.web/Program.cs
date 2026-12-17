@@ -1,13 +1,16 @@
 using System.Globalization;
 using System.Text;
 using HRMS.BLL.AI;
+using HRMS.BLL.MCP;
 using HRMS.BLL.Services;
 using HRMS.DAL;
 using HRMS.DAL.Repositories;
 using HRMS.Entities;
+using HRMS.web.MCP;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Rotativa.AspNetCore;
 
@@ -62,6 +65,15 @@ builder.Services.AddHttpClient<INvidiaAIService, NvidiaAIService>(client =>
 {
     client.Timeout = TimeSpan.FromMinutes(3);
 });
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<McpSettings>(
+    builder.Configuration.GetSection("McpSettings"));
+builder.Services.AddScoped<IMcpExecutionContext, HttpMcpExecutionContext>();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly(typeof(HrmsReadTools).Assembly)
+    .WithResourcesFromAssembly(typeof(HrmsResources).Assembly);
 
 builder.Services.AddScoped<PasswordResetRepository>();
 builder.Services.AddScoped<PasswordResetService>();
@@ -137,6 +149,37 @@ app.UseSession();
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+var mcpSettings = app.Services.GetRequiredService<IOptions<McpSettings>>().Value;
+if (mcpSettings.EnableHttpEndpoint)
+{
+    var mcpPath = string.IsNullOrWhiteSpace(mcpSettings.EndpointPath)
+        ? "/mcp"
+        : mcpSettings.EndpointPath;
+
+    app.UseWhen(
+        context => context.Request.Path.StartsWithSegments(mcpPath, StringComparison.OrdinalIgnoreCase),
+        branch =>
+        {
+            branch.Use(async (context, next) =>
+            {
+                if (mcpSettings.RequireAuth)
+                {
+                    var execContext = context.RequestServices.GetRequiredService<IMcpExecutionContext>();
+                    if (!execContext.IsAuthenticated)
+                    {
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        await context.Response.WriteAsJsonAsync(new { error = "Unauthorized MCP access." });
+                        return;
+                    }
+                }
+
+                await next();
+            });
+        });
+
+    app.MapMcp(mcpPath);
+}
 
 app.MapControllerRoute(
     name: "default",
