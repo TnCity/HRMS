@@ -63,6 +63,9 @@ builder.Services.AddHttpClient<INvidiaAIService, NvidiaAIService>(client =>
     client.Timeout = TimeSpan.FromMinutes(3);
 });
 
+builder.Services.AddScoped<IReadOnlyQueryRepository, ReadOnlyQueryRepository>();
+builder.Services.AddScoped<IHRMSDbAssistantService, HRMSDbAssistantService>();
+
 builder.Services.AddScoped<PasswordResetRepository>();
 builder.Services.AddScoped<PasswordResetService>();
 

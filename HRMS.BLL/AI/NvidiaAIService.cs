@@ -8,6 +8,13 @@ namespace HRMS.BLL.AI
     public interface INvidiaAIService
     {
         Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default);
+
+        Task<string> AskAsync(
+            string systemPrompt,
+            string userPrompt,
+            bool? enableThinking = null,
+            double? temperature = null,
+            CancellationToken cancellationToken = default);
     }
 
     public class NvidiaAIService : INvidiaAIService
@@ -21,7 +28,49 @@ namespace HRMS.BLL.AI
             _settings = options.Value;
         }
 
-        public async Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
+        public Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
+        {
+            var messages = new List<NvidiaChatMessage>
+            {
+                new NvidiaChatMessage
+                {
+                    Role = "user",
+                    Content = prompt
+                }
+            };
+
+            return SendChatAsync(messages, enableThinking: null, temperature: null, cancellationToken);
+        }
+
+        public Task<string> AskAsync(
+            string systemPrompt,
+            string userPrompt,
+            bool? enableThinking = null,
+            double? temperature = null,
+            CancellationToken cancellationToken = default)
+        {
+            var messages = new List<NvidiaChatMessage>
+            {
+                new NvidiaChatMessage
+                {
+                    Role = "system",
+                    Content = systemPrompt
+                },
+                new NvidiaChatMessage
+                {
+                    Role = "user",
+                    Content = userPrompt
+                }
+            };
+
+            return SendChatAsync(messages, enableThinking, temperature, cancellationToken);
+        }
+
+        private async Task<string> SendChatAsync(
+            List<NvidiaChatMessage> messages,
+            bool? enableThinking,
+            double? temperature,
+            CancellationToken cancellationToken)
         {
             var apiKey = !string.IsNullOrWhiteSpace(_settings.ApiKey)
                 ? _settings.ApiKey
@@ -34,26 +83,20 @@ namespace HRMS.BLL.AI
             }
 
             var endpoint = $"{_settings.BaseUrl.TrimEnd('/')}/chat/completions";
+            var useThinking = enableThinking ?? _settings.EnableThinking;
 
             var requestPayload = new NvidiaChatRequest
             {
                 Model = _settings.Model,
-                Messages = new List<NvidiaChatMessage>
-                {
-                    new NvidiaChatMessage
-                    {
-                        Role = "user",
-                        Content = prompt
-                    }
-                },
-                Temperature = _settings.Temperature,
+                Messages = messages,
+                Temperature = temperature ?? _settings.Temperature,
                 TopP = _settings.TopP,
                 MaxTokens = _settings.MaxTokens,
                 ChatTemplateKwargs = new NvidiaChatTemplateKwargs
                 {
-                    EnableThinking = _settings.EnableThinking
+                    EnableThinking = useThinking
                 },
-                ReasoningBudget = _settings.ReasoningBudget,
+                ReasoningBudget = useThinking ? _settings.ReasoningBudget : null,
                 Stream = true
             };
 
