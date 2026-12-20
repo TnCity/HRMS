@@ -75,6 +75,9 @@ builder.Services.AddMcpServer()
     .WithToolsFromAssembly(typeof(HrmsReadTools).Assembly)
     .WithResourcesFromAssembly(typeof(HrmsResources).Assembly);
 
+builder.Services.AddScoped<IReadOnlyQueryRepository, ReadOnlyQueryRepository>();
+builder.Services.AddScoped<IHRMSDbAssistantService, HRMSDbAssistantService>();
+
 builder.Services.AddScoped<PasswordResetRepository>();
 builder.Services.AddScoped<PasswordResetService>();
 

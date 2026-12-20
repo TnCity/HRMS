@@ -16,6 +16,13 @@ namespace HRMS.BLL.AI
     public interface INvidiaAIService
     {
         Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default);
+
+        Task<string> AskAsync(
+            string systemPrompt,
+            string userPrompt,
+            bool? enableThinking = null,
+            double? temperature = null,
+            CancellationToken cancellationToken = default);
     }
 
     public class NvidiaAIService : INvidiaAIService
@@ -45,7 +52,38 @@ namespace HRMS.BLL.AI
             _loggerFactory = loggerFactory;
         }
 
-        public async Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
+        public Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
+        {
+            var apiKey = GetApiKey();
+            return SendMcpChatAsync(prompt, apiKey, cancellationToken);
+        }
+
+        public Task<string> AskAsync(
+            string systemPrompt,
+            string userPrompt,
+            bool? enableThinking = null,
+            double? temperature = null,
+            CancellationToken cancellationToken = default)
+        {
+            var apiKey = GetApiKey();
+            var messages = new List<NvidiaChatMessage>
+            {
+                new NvidiaChatMessage
+                {
+                    Role = "system",
+                    Content = systemPrompt
+                },
+                new NvidiaChatMessage
+                {
+                    Role = "user",
+                    Content = userPrompt
+                }
+            };
+
+            return SendDirectChatAsync(messages, apiKey, enableThinking, temperature, cancellationToken);
+        }
+
+        private string GetApiKey()
         {
             var apiKey = !string.IsNullOrWhiteSpace(_settings.ApiKey)
                 ? _settings.ApiKey
@@ -57,6 +95,55 @@ namespace HRMS.BLL.AI
                     "NVIDIA API key is not configured. Set NvidiaAISettings:ApiKey in appsettings or the NVIDIA_API_KEY environment variable.");
             }
 
+            return apiKey;
+        }
+
+        private NvidiaChatRequest BuildChatRequest(
+            List<NvidiaChatMessage> messages,
+            bool? enableThinking,
+            double? temperature,
+            bool stream,
+            List<NvidiaToolDefinition>? tools = null)
+        {
+            var useThinking = enableThinking ?? _settings.EnableThinking;
+            return new NvidiaChatRequest
+            {
+                Model = _settings.Model,
+                Messages = messages,
+                Temperature = temperature ?? _settings.Temperature,
+                TopP = _settings.TopP,
+                MaxTokens = _settings.MaxTokens,
+                ChatTemplateKwargs = new NvidiaChatTemplateKwargs
+                {
+                    EnableThinking = useThinking
+                },
+                ReasoningBudget = useThinking ? _settings.ReasoningBudget : null,
+                Tools = tools != null && tools.Count > 0 ? tools : null,
+                ToolChoice = tools != null && tools.Count > 0 ? "auto" : null,
+                Stream = stream
+            };
+        }
+
+        private async Task<string> SendDirectChatAsync(
+            List<NvidiaChatMessage> messages,
+            string apiKey,
+            bool? enableThinking,
+            double? temperature,
+            CancellationToken cancellationToken)
+        {
+            var endpoint = $"{_settings.BaseUrl.TrimEnd('/')}/chat/completions";
+            var requestPayload = BuildChatRequest(messages, enableThinking, temperature, stream: true);
+            var responseMessage = await SendChatCompletionAsync(endpoint, apiKey, requestPayload, cancellationToken);
+            return responseMessage?.Content
+                ?? responseMessage?.ReasoningContent
+                ?? string.Empty;
+        }
+
+        private async Task<string> SendMcpChatAsync(
+            string prompt,
+            string apiKey,
+            CancellationToken cancellationToken)
+        {
             var clientToServer = new Pipe();
             var serverToClient = new Pipe();
             using var serverCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -128,22 +215,12 @@ namespace HRMS.BLL.AI
 
                 for (var round = 0; round < MaxToolCallRounds; round++)
                 {
-                    var requestPayload = new NvidiaChatRequest
-                    {
-                        Model = _settings.Model,
-                        Messages = messages,
-                        Temperature = _settings.Temperature,
-                        TopP = _settings.TopP,
-                        MaxTokens = _settings.MaxTokens,
-                        ChatTemplateKwargs = new NvidiaChatTemplateKwargs
-                        {
-                            EnableThinking = _settings.EnableThinking
-                        },
-                        ReasoningBudget = _settings.ReasoningBudget,
-                        Tools = toolDefinitions.Count > 0 ? toolDefinitions : null,
-                        ToolChoice = toolDefinitions.Count > 0 ? "auto" : null,
-                        Stream = false
-                    };
+                    var requestPayload = BuildChatRequest(
+                        messages,
+                        enableThinking: null,
+                        temperature: null,
+                        stream: false,
+                        tools: toolDefinitions);
 
                     var responseMessage = await SendChatCompletionAsync(
                         endpoint,
@@ -179,21 +256,7 @@ namespace HRMS.BLL.AI
                 }
 
                 // Final pass without tools if max tool rounds were reached
-                var finalPayload = new NvidiaChatRequest
-                {
-                    Model = _settings.Model,
-                    Messages = messages,
-                    Temperature = _settings.Temperature,
-                    TopP = _settings.TopP,
-                    MaxTokens = _settings.MaxTokens,
-                    ChatTemplateKwargs = new NvidiaChatTemplateKwargs
-                    {
-                        EnableThinking = _settings.EnableThinking
-                    },
-                    ReasoningBudget = _settings.ReasoningBudget,
-                    Stream = false
-                };
-
+                var finalPayload = BuildChatRequest(messages, enableThinking: null, temperature: null, stream: false);
                 var finalMessage = await SendChatCompletionAsync(endpoint, apiKey, finalPayload, cancellationToken);
                 return finalMessage?.Content ?? finalMessage?.ReasoningContent ?? string.Empty;
             }

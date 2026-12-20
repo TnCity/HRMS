@@ -1,14 +1,13 @@
-﻿using System.Net;
 using HRMS.BLL.AI;
 using Microsoft.AspNetCore.Mvc;
 
 public class AIController : Controller
 {
-    private readonly INvidiaAIService _nvidiaAI;
+    private readonly IHRMSDbAssistantService _assistant;
 
-    public AIController(INvidiaAIService nvidiaAI)
+    public AIController(IHRMSDbAssistantService assistant)
     {
-        _nvidiaAI = nvidiaAI;
+        _assistant = assistant;
     }
 
     public IActionResult Index()
@@ -20,28 +19,25 @@ public class AIController : Controller
     public async Task<IActionResult> Ask(string question, CancellationToken cancellationToken)
     {
         string answer;
+        bool usedDatabase = false;
+        string? generatedSql = null;
 
         try
         {
-            if (string.IsNullOrWhiteSpace(question))
-            {
-                answer = "Please enter a question.";
-            }
-            else
-            {
-                var rawAnswer = await _nvidiaAI.AskAsync(question, cancellationToken);
-                answer = WebUtility.HtmlEncode(rawAnswer)
-                    .Replace("\r\n", "<br/>")
-                    .Replace("\n", "<br/>");
-            }
+            var result = await _assistant.AskAsync(question, cancellationToken);
+            answer = result.Answer;
+            usedDatabase = result.UsedDatabase;
+            generatedSql = result.GeneratedSql;
         }
         catch (Exception ex)
         {
-            answer = $"Error: {WebUtility.HtmlEncode(ex.Message)}";
+            answer = $"Error: {ex.Message}";
         }
 
         ViewBag.Question = question;
         ViewBag.Answer = answer;
+        ViewBag.UsedDatabase = usedDatabase;
+        ViewBag.GeneratedSql = generatedSql;
 
         return View("Index");
     }
